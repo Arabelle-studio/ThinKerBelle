@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="33">
-<script>window.__UIVERSI = 33;</script>
+<meta name="tkb-tampilan" content="34">
+<script>window.__UIVERSI = 34;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -765,7 +765,7 @@ function mintaKode() { const n = $('lg_nama').value; if (!n) return react('bingu
   gsr('apiMintaKode', [n], r => { loading(false); react(r.ok ? 'sapa' : 'gagal', r.pesan); if (r.ok) { $('lg_kode').style.display = 'block'; $('lg_otp').focus(); } }); }
 function verif() { const n = $('lg_nama').value, k = $('lg_otp').value; loading(true, 'Memeriksa kode…');
   gsr('apiVerifikasi', [n, k], r => { loading(false); if (!r.ok) return react('gagal', r.pesan); TOKEN = r.token; try { localStorage.setItem(LS, TOKEN); } catch (e) {} kabariInduk({ arabelleToken: TOKEN }); muat(); }); }
-const SUB = { sehat: 'more', perintah: 'more', rapor: 'more', rab: 'more', appr: 'more', dash: 'more', report: 'more', agenda: 'more', materi: 'more', akun: 'more', catatan: 'more' };
+const SUB = { sehat: 'more', perintah: 'more', rapor: 'more', rab: 'more', appr: 'more', dash: 'more', report: 'more', agenda: 'more', materi: 'more', akun: 'more', catatan: 'more', disiplin: 'more' };
 function nav() {
   // 5.19/5.20 meja sosmed (D.meja): HP = Beranda, Kalender, Catat, Ide, Laporan (Tugas → kartu Rutinitas, Lainnya → ikon bar atas); layar lebar = Beranda, Kalender, Tugas, Ide, Laporan, Lainnya (urutan lewat CSS). Dashboard ada di Beranda.
   const it = D.meja ? [['home', 'home', 'Beranda'], ['cal', 'cal', 'Kalender'], ['fab'], ['mide', 'mjide', 'Ide'], ['mlap', 'mjlap', 'Laporan'], ['task', 'task', 'Tugas', 'lebar'], ['more', 'more', 'Lainnya', 'lebar']]
@@ -790,7 +790,7 @@ const kerangkaRv = () => `<div class="prg" aria-busy="true" aria-label="Memuat p
 function render() { const g = {}; document.querySelectorAll('[data-gulir]').forEach(x => g[x.dataset.gulir] = x.scrollLeft);
   try { renderInti(); } catch (e) { console.error(e); gagalMuat(e.message + ' · tab ' + TAB); }
   document.querySelectorAll('[data-gulir]').forEach(x => { if (g[x.dataset.gulir]) x.scrollLeft = g[x.dataset.gulir]; }); }
-function renderInti() { window.__siap = true; try { malamMeja(); } catch (e) {} $('nav').style.display = ''; nav(); $('view').innerHTML = (LIHAT ? `<div class="lihatbar"><span>👀 Melihat akun <b>${esc(LIHAT)}</b> · hanya lihat</span><button onclick="kembaliAkunku()">Kembali ke akunku</button></div>` : '') + ({ home: vHome, cal: vCal, task: vTask, more: vMore, rab: vRab, appr: vAppr, dash: vDash, report: vReport, rapor: vRapor, perintah: vPerintah, sehat: vSehat, agenda: vAgenda, launch: vLaunch, terlaris: vTerlaris, freelance: vFreelance, lokasi: vLokasi, materi: vMateri, akun: vAkun, catatan: vCatatan, produk: vProduk, shoot: vShoot, pslist: vPsList, review: vReview, bankide: vBankIde, pengganti: vPengganti, mdash: vMejaDash, mlap: vMejaLap, mide: vMejaIde }[TAB] || vHome)(); }
+function renderInti() { window.__siap = true; try { malamMeja(); } catch (e) {} $('nav').style.display = ''; nav(); $('view').innerHTML = (LIHAT ? `<div class="lihatbar"><span>👀 Melihat akun <b>${esc(LIHAT)}</b> · hanya lihat</span><button onclick="kembaliAkunku()">Kembali ke akunku</button></div>` : '') + ({ home: vHome, cal: vCal, task: vTask, more: vMore, rab: vRab, appr: vAppr, dash: vDash, report: vReport, rapor: vRapor, perintah: vPerintah, sehat: vSehat, agenda: vAgenda, launch: vLaunch, terlaris: vTerlaris, freelance: vFreelance, lokasi: vLokasi, materi: vMateri, akun: vAkun, catatan: vCatatan, produk: vProduk, shoot: vShoot, pslist: vPsList, review: vReview, bankide: vBankIde, pengganti: vPengganti, disiplin: vDisiplin, mdash: vMejaDash, mlap: vMejaLap, mide: vMejaIde }[TAB] || vHome)(); }
 function rencana(h) {
   const a = h === 0 ? D.tugas.filter(x => !x.post).map(x => ({ jam: '', t: x.judul, c: x.ikon === '🚀' ? 'Jobdesk' : x.ikon === '📸' ? 'Photoshoot' : 'Tugas', s: x.sub, telat: x.telat, milik: true })) : [];
   const b = D.kal.filter(x => x.h === h).map(x => ({ jam: x.jam, t: x.topik, c: x.plat, s: (x.mode === 'Auto' ? '🚀 Auto · ' : '') + x.post + ' · ' + x.pic, done: x.post === 'Tayang', milik: !!x.milik, auto: x.mode === 'Auto' }));
@@ -874,7 +874,7 @@ function vHome() {
     h += D.launch7.length ? `<div class="card"><div class="sh" style="margin:0 0 6px"><h3>🚀 Launching 7 hari ke depan</h3><button onclick="go('launch')">Semua</button></div>${lcIsi}</div>` : `<button class="big alt" onclick="go('launch')">🚀 Jadwal launching</button>`;
   }
   h += '</div></div>';
-  setTimeout(() => { document.querySelectorAll('.pill').forEach(p => p.onclick = () => { SEL = +p.dataset.i; render(); }); $('cta').onclick = () => { if (lanjut[0] === 'lapor') bukaForm('lapor'); else if (lanjut[0] === 'kabar') { LIPAT.kabar = true; render(); const k = document.querySelector('.feed'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  setTimeout(() => { document.querySelectorAll('.pill').forEach(p => p.onclick = () => { SEL = +p.dataset.i; render(); }); const ctaBtn = $('cta'); if (ctaBtn) ctaBtn.onclick = () => { if (lanjut[0] === 'lapor') bukaForm('lapor'); else if (lanjut[0] === 'kabar') { LIPAT.kabar = true; render(); const k = document.querySelector('.feed'); if (k) k.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     else if (lanjut[0] === 'next' && next) { const x = D.kal.find(k => k.h === 0 && k.milik && k.topik === next.t); if (x) bukaForm('caption', D.kal.indexOf(x)); else go('cal'); } else go('cal'); }; }, 0);
   return h;
 }
@@ -959,8 +959,8 @@ function bukaAgenda(i) {
     ${k.jenis === 'Photoshoot' && k.id ? `<button class="big" onclick="bukaShoot('${esc(k.id)}','agenda')">🎬 Paket shooting &amp; Mode Shooting</button>` : ''}
     ${bolehUbahAg(k) ? `<button class="big alt" onclick="bukaForm('agenda',${i})">✏️ Ubah agenda</button><button class="big alt" onclick="hapusAgenda(${i})">🗑️ Hapus agenda</button>` : k.dariSyifa && k.bisaUbah ? `<button class="big alt" onclick="bukaForm('agsyifa',${i})">✏️ Ubah agenda</button>` : ''}`);
 }
-// Form agenda 5.12: penjelasan bebas laporan per jenis (Meeting tetap wajib laporan; target posting selalu berlaku)
-function infoAgenda(j) { return !j ? 'Pilih jenis agenda.' : j === 'Meeting' ? 'Meeting tetap wajib laporan harian. Target posting tetap berlaku.' : 'Tim yang ikut bebas laporan harian selama agenda berlangsung. Target posting tetap berlaku.'; }
+// Form agenda: penjelasan bebas laporan per jenis. 5.29 (keputusan 29–30 Nov, Perjalanan 1 Des): hanya Photoshoot, Dinas, Perjalanan yang membebaskan laporan; posting & perintah tetap ditagih
+function infoAgenda(j) { return !j ? 'Pilih jenis agenda.' : ['Photoshoot', 'Dinas', 'Perjalanan'].includes(j) ? 'Tim yang ikut bebas laporan harian selama agenda berlangsung. Posting dan perintah tetap ditagih.' : (j === 'Lainnya' ? 'Agenda ini' : j) + ' tetap wajib laporan harian. Posting dan perintah tetap ditagih.'; }
 // agenda beberapa hari tampil di setiap harinya (h = hari mulai, hs = hari selesai)
 const agPada = (k, i) => k.h <= i && (k.hs !== undefined ? k.hs : k.h) >= i;
 function hapusAgenda(i) { const k = D.kalTim[i]; if (!k || !confirm('Hapus agenda "' + k.nama + '"?')) return; D.kalTim.splice(i, 1); render(); run('apiAgendaHapus', [k.id], 'agenda', 'Menghapus…'); }
@@ -1019,6 +1019,7 @@ function vMore() {
   tbh(1, ['👗', 'Produk & sampel', (D.produkList || []).length + ' belum launching', "go('produk')"]); tbh(1, ['🎬', 'Photoshoot', 'Paket shooting & Mode Shooting', "go('pslist')"]); tbh(1, ['📤', 'Preview & approval', D.review ? (D.review.revisiku ? D.review.revisiku + ' revisi untukmu' : D.review.menunggu + ' menunggu review') : 'Hasil edit untuk disetujui', "go('review')"]); tbh(1, ['📄', 'Materi launching', (D.produkMateri || []).length + ' produk', "go('materi')"]); tbh(1, ['📊', 'Report sosmed', 'Mingguan & bulanan', "go('report')"]);
   if (D.pimpinan) { tbh(2, ['📣', 'Perintah', 'Kirim, edit, hapus & balasan', "go('perintah')"]); tbh(2, ['👀', 'Approval', (D.approval || []).length + ' konten review', "go('appr')"]);
     tbh(2, ['👥', 'Pengganti tugas', 'Tugas anggota yang izin hari ini & besok', "go('pengganti')"]);
+    tbh(2, ['📋', 'Disiplin izin', 'Izin terlambat & tanpa kabar', "go('disiplin')"]);   // 5.29
     tbh(2, ['📈', 'Dashboard tim', D.dash ? 'Laporan ' + D.dash.lapor + '/' + D.dash.wajib : 'Memuat…', "go('dash')"]); }
   if (D.bolehRapor) tbh(2, ['🏆', 'Rapor tim bulanan', 'Khusus owner & leader', "go('rapor')"]);
   if (D.bolehLihat || LIHAT) tbh(2, ['👀', 'Lihat akun tim', LIHAT ? 'Sedang melihat ' + LIHAT : 'Lihat app seperti anggota tim', 'pilihLihat()']);
@@ -1449,9 +1450,19 @@ function utamaStyle(i, sid, j) {
 let SH = null, SHID = '', SHT = 'produk', SH_DARI = 'agenda', SHSERI = '', SHURUT = '', SHMODEL = '', SHCEK = false, SHBUKA = {}, SHDRAFT = null, SHRV = '';   // SHRV: saring status review (RevisiIde 1.0)
 const JS3 = [['C', 'Candid'], ['K', 'Katalog'], ['D', 'Detail']];
 function bukaShoot(id, dari) { SHID = id || ''; SH = null; SHT = ''; SHURUT = ''; SHRV = ''; SHDRAFT = null; SHSERI = ''; SHMODEL = ''; SHCEK = false; SHBUKA = {}; SH_DARI = dari || TAB; tutup(); go('shoot'); }
+// 5.29 (g): tombol 🔄 Segarkan di tab Ide (rundown ada di Ide · Ikut rundown): semua anggota, jeda 30 detik, centang di antrean HP tetap
+let SEGAR_SH = { at: 0, sedang: false };
+function segarkanShoot() {
+  if (SEGAR_SH.sedang) return; const sisa = 30 - Math.floor((Date.now() - SEGAR_SH.at) / 1000);
+  if (SEGAR_SH.at && sisa > 0) return react('bingung', 'Baru saja disegarkan. Coba lagi ' + sisa + ' detik lagi ya');
+  SEGAR_SH = { at: Date.now(), sedang: true }; render(); muatShoot('tombol');
+}
+function barSegarShoot(S) { if (S.arsip) return '';
+  return `<div style="display:flex;align-items:center;gap:10px;margin:4px 0 10px"><button class="sbtn" onclick="segarkanShoot()" ${SEGAR_SH.sedang ? 'disabled' : ''}>🔄 ${SEGAR_SH.sedang ? 'Menyegarkan…' : 'Segarkan'}</button><small style="color:var(--mut)">Diperbarui pukul ${esc(S.diperbarui || '–')}</small></div>`; }
 function muatShoot(segar) {
-  gsr('apiShoot', [TOKEN, SHID, !!segar], r => { if (!r || !r.ok) { if (!SH || SH.gagal) SH = { gagal: (r && r.pesan) || 'Gagal memuat' }; } else { SH = r.data; SHID = SH.id; terapkanAntre(); simpanLokal('tkbShoot1_' + SH.id, SH); kirimAntre(); } if (TAB === 'shoot' && !$('sheet').classList.contains('show')) render(); },
-    e => { if (!SH || SH.gagal) SH = { gagal: putus(e) ? '📶 Belum ada sinyal dan data shooting ini belum tersimpan di HP. Coba lagi saat ada sinyal.' : e.message }; if (TAB === 'shoot') render(); });
+  gsr('apiShoot', [TOKEN, SHID, segar === 'tombol' ? 'tombol' : !!segar], r => { if (segar === 'tombol') { SEGAR_SH.sedang = false; if (r && r.ok && r.data.segarJeda) react('bingung', 'Baru saja disegarkan orang lain. Data terbaru dalam ' + r.data.segarJeda + ' detik ya'); }
+    if (!r || !r.ok) { if (!SH || SH.gagal) SH = { gagal: (r && r.pesan) || 'Gagal memuat' }; } else { SH = r.data; SHID = SH.id; terapkanAntre(); simpanLokal('tkbShoot1_' + SH.id, SH); kirimAntre(); } if (TAB === 'shoot' && !$('sheet').classList.contains('show')) render(); },
+    e => { if (segar === 'tombol') SEGAR_SH.sedang = false; if (!SH || SH.gagal) SH = { gagal: putus(e) ? '📶 Belum ada sinyal dan data shooting ini belum tersimpan di HP. Coba lagi saat ada sinyal.' : e.message }; if (TAB === 'shoot') render(); });
 }
 const keyShot = (p, w, t) => p + '|' + w + '|' + t;
 // satu ketukan = sudah difoto (F). Data lama: C+K+D lengkap juga dihitung sudah difoto.
@@ -1878,6 +1889,7 @@ function vShoot() {
     if (!S.arsip && S.boleh) h += `<button class="big alt" onclick="bukaForm('paket')">✏️ ${P.props.length ? 'Ubah' : 'Tambah'} daftar props</button>`;
   }
   if (SHT === 'ide') {
+    h += barSegarShoot(S);   // 5.29 (g)
     if (S.ideErr) h += `<div class="info">⚠️ ${esc(S.ideErr)}</div>`;
     h += infoKunciIde(S);   // 5.17.3 (21 Nov): jelaskan kenapa ✏️ Revisi / 📝 Catatan / ＋ Ide tidak ada
     if (S.skema && S.skema.talent.length) { const ab = t => S.skema.absen.some(a => kecil(a) === kecil(t));
@@ -2162,6 +2174,32 @@ function vBankIde() {
   return h;
 }
 // ---------- 👥 Pengganti tugas (Lampiran B, App 5.16): pimpinan memilih pengganti per tugas, opsional; posting tidak dialihkan ----------
+// ---------- 📋 Disiplin izin (5.29): izin terlambat & tanpa kabar. Ubah hanya peninjau (PENINJAU_DISIPLIN); skor mati bawaan; tidak pernah ke grup ----------
+let DSP = { bulan: '', data: null };
+function muatDisiplin() { gsr('apiDisiplin', [TOKEN, { bulan: DSP.bulan }], r => { DSP.data = r || { ok: false }; if (r && r.bulan) DSP.bulan = r.bulan; if (TAB === 'disiplin') render(); }, e => { DSP.data = { ok: false, pesan: e.message }; if (TAB === 'disiplin') render(); }); }
+function geserBulanDsp(n) { const p = (DSP.bulan || '').split('-').map(Number), d = p.length === 2 ? new Date(p[0], p[1] - 1 + n, 1) : new Date(); DSP.bulan = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); DSP.data = null; render(); }
+function tandaiDsp(kunci, aksi) { if (aksi === 'batal' && !confirm('Batalkan tanda ini? Kejadian ini tidak dihitung lagi.')) return;
+  loading(true, 'Menyimpan…'); gsr('apiDisiplinTandai', [TOKEN, kunci, aksi, ''], r => { loading(false); if (!r || !r.ok) return react('gagal', (r && r.pesan) || 'Gagal'); react('selesai', r.pesan); DSP.data = null; render(); }); }
+function catatTanpaKabar() { const nama = $('dspn').value, tgl = $('dspt').value, cat = $('dspc').value.trim(); if (!nama || !tgl) return react('bingung', 'Pilih nama dan tanggal dulu ya');
+  if (!confirm('Catat ' + nama + ' tanpa kabar pada ' + tgl + '?')) return;
+  loading(true, 'Menyimpan…'); gsr('apiDisiplinTanpaKabar', [TOKEN, { nama, tanggal: tgl, catatan: cat }], r => { loading(false); if (!r || !r.ok) return react('gagal', (r && r.pesan) || 'Gagal'); react('selesai', r.pesan); DSP.data = null; render(); }); }
+function vDisiplin() {
+  let h = kembali + judul('📋 Disiplin izin', 'Izin terlambat & tanpa kabar · tidak dikirim ke grup', `<button class="round" onclick="DSP.data=null;render()" aria-label="Muat ulang">${ic('muatUlang', 22)}</button>`);
+  const R = DSP.data; if (!R) { setTimeout(muatDisiplin, 0); return h + kosong('s11', 'Memuat…'); }
+  if (!R.ok) return h + kosong('s22', esc(R.pesan || 'Gagal memuat'));
+  h += `<div class="nv"><button onclick="geserBulanDsp(-1)" aria-label="Bulan sebelumnya">‹</button><div><b>${esc(R.label)}</b><small>${R.kejadian.length} kejadian</small></div><button onclick="geserBulanDsp(1)" aria-label="Bulan berikutnya">›</button></div>`;
+  h += `<div class="info">${R.aturanJam ? 'Aturan: izin paling lambat jam ' + esc(R.jam) + ' di hari itu (berlaku mulai ' + esc(R.mulaiJam) + '). Izin sakit tidak pernah terlambat.' : 'Aturan jam ' + esc(R.jam) + ' belum berlaku (IZIN_JAM_MULAI kosong). Yang ditandai sekarang: izin yang diisi di hari H (aturan H-1).'}</div>`;
+  if (R.bolehUbah) h += `<div class="card"><h3>Catat tanpa kabar</h3><div class="fm"><label>Nama</label><select id="dspn"><option value="">Pilih nama</option>${R.tim.map(n => `<option>${esc(n)}</option>`).join('')}</select>
+    <label>Tanggal</label><input id="dspt" type="date" max="${isoL()}"><label>Catatan (opsional)</label><input id="dspc" placeholder="Contoh: tidak datang, tidak bisa dihubungi"></div><button class="sbtn pri" style="margin-top:10px" onclick="catatTanpaKabar()">Catat tanpa kabar</button></div>`;
+  h += R.kejadian.length ? R.kejadian.map(k => { const batal = k.status === 'Dibatalkan';
+    return `<div class="card" style="${batal ? 'opacity:.6' : ''}"><small style="color:var(--mut)">${esc(k.tanggal.split('-').reverse().join('/'))}${k.dicatat ? ' · dicatat ' + esc(k.dicatat) : ''}${k.oleh ? ' · oleh ' + esc(k.oleh) : ''}</small>
+      <p style="margin:6px 0"><b>${esc(k.nama)}</b> · ${esc(k.jenis)}${k.izin ? ' (' + esc(k.izin.toLowerCase()) + ')' : ''}</p>
+      <div class="acts"><span class="chip ${batal ? '' : 'wr'}">${batal ? 'Dibatalkan' : 'Aktif'}</span>${R.skorAktif ? `<span class="chip ${k.disetujui ? 'no' : ''}">${k.disetujui ? 'Dihitung untuk skor' : 'Belum dihitung'}</span>` : ''}</div>${k.catatan ? `<small style="display:block;margin-top:6px">${esc(k.catatan)}</small>` : ''}
+      ${R.bolehUbah ? `<div class="acts" style="margin-top:8px"><button class="sbtn" onclick="tandaiDsp('${esc(k.kunci)}','${batal ? 'pulihkan' : 'batal'}')">${batal ? 'Pulihkan tanda' : 'Batalkan tanda'}</button>${R.skorAktif && !batal ? `<button class="sbtn" onclick="tandaiDsp('${esc(k.kunci)}','${k.disetujui ? 'tolak' : 'setujui'}')">${k.disetujui ? 'Jangan hitung' : 'Setujui untuk skor'}</button>` : ''}</div>` : ''}</div>`; }).join('')
+    : kosong('s21', 'Tidak ada izin terlambat atau tanpa kabar di bulan ini.');
+  if (R.skorAktif && R.skor.length) h += `<div class="card"><h3>Skor disiplin (hanya peninjau)</h3>${R.skor.map(x => `<div class="kat"><div class="rw"><span>${esc(x.nama)}</span><b>${x.skor}</b></div></div>`).join('')}<small style="display:block;color:var(--mut);margin-top:6px">Hanya kejadian yang disetujui mengurangi skor. Tidak pernah dikirim ke grup.</small></div>`;
+  return h;
+}
 let PGT = null;
 function muatPengganti() { gsr('apiPengganti', [TOKEN], r => { PGT = r || { ok: false, pesan: 'Gagal' }; if (TAB === 'pengganti') render(); }, () => { PGT = { ok: false, pesan: 'Belum bisa dimuat' }; if (TAB === 'pengganti') render(); }); }
 function pilihPengganti(el) { const d = el.dataset, x = PGT.hari[d.h].orang[d.o].tugas[d.t]; const lama = x.pengganti; x.pengganti = el.value;
@@ -3190,9 +3228,9 @@ function bukaForm(k, arg) {
       <div class="info">Link sheet ide: bagikan sheet-nya ke akun pemilik Arabelle Hub. Judul kolom yang dikenali: Seri, Kategori, Ide/Deskripsi, Model, Warna/Baju, Blok, Referensi, Platform, Opsi. Kosong = ide dari tab IDE SHOOTING. File Drive dibagikan "siapa pun yang punya link" supaya tampil di HP tim.</div><div class="simpanlekat"><button class="big" id="kirim">Simpan paket</button></div>`; },
     agenda: () => { const k = arg !== undefined ? D.kalTim[arg] : null, jm = x => String(x || '').replace('.', ':');
       // Form agenda 5.12: jenis wajib (chip), Sehari/Beberapa hari, produk hanya untuk Photoshoot
-      const PJ = { 'Photoshoot': 'Photoshoot', 'Meeting': 'Meeting', 'Dinas luar kota': 'Dinas', 'Event': 'Event', 'Perjalanan': 'Event' }, jn = k ? (PJ[k.jenis] || 'Lainnya') : '', jl = k && jn === 'Lainnya' ? k.jenis : '';
+      const PJ = { 'Photoshoot': 'Photoshoot', 'Meeting': 'Meeting', 'Dinas luar kota': 'Dinas', 'Event': 'Event', 'Perjalanan': 'Perjalanan' }, jn = k ? (PJ[k.jenis] || 'Lainnya') : '', jl = k && jn === 'Lainnya' ? k.jenis : '';
       const banyak = !!(k && k.selesai && k.selesai !== k.mulai), prdOn = jn === 'Photoshoot';
-      return `<h2>${k ? 'Ubah agenda' : 'Agenda baru'}</h2><div class="fm"><label>Jenis agenda</label><div class="chips agch" id="aj">${['Photoshoot', 'Dinas', 'Event', 'Meeting', 'Lainnya'].map(x => `<button type="button" class="${jn === x ? 'on' : ''}" data-v="${x}">${x}</button>`).join('')}</div>
+      return `<h2>${k ? 'Ubah agenda' : 'Agenda baru'}</h2><div class="fm"><label>Jenis agenda</label><div class="chips agch" id="aj">${['Photoshoot', 'Dinas', 'Event', 'Perjalanan', 'Meeting', 'Lainnya'].map(x => `<button type="button" class="${jn === x ? 'on' : ''}" data-v="${x}">${x}</button>`).join('')}</div>
       <input id="ajl" placeholder="Tulis jenisnya, contoh: Konser, Operasional" value="${esc(jl)}" style="margin-top:8px;${jn === 'Lainnya' ? '' : 'display:none'}">
       <label>Nama kegiatan</label><input id="a2" placeholder="Contoh: Meeting evaluasi konten Oktober" value="${esc(k ? k.nama : '')}">
       <label>Catatan (opsional)</label><textarea id="a9" style="min-height:76px" placeholder="Contoh:&#10;1. Bahas konsep photoshoot&#10;2. Bawa 5 warna Lunaria">${esc(k ? k.catatan : '')}</textarea>
@@ -3435,7 +3473,9 @@ function kirim(k, arg) {
     const kk = arg !== undefined ? D.kalTim[arg] : null;
     const d = { id: kk ? kk.id : '', jenis: jn.v, jenisLain: jn.v === 'Lainnya' ? g('ajl') : '', nama: g('a2'), mulai: banyak ? g('a3b') : g('a3'), selesai: banyak ? g('a3c') : '', jam: banyak ? '' : g('a5'), jamSelesai: banyak ? '' : g('a4'), lokasi: g('a6'), catatan: $('a9').value.trim(), tim: [...sh.querySelectorAll('#ikut .pf.on')].map(b => b.dataset.p) };
     if ($('prd')) d.produk = jn.v === 'Photoshoot' ? [...sh.querySelectorAll('#prd .pf.on')].map(b => b.dataset.p) : [];
-    tutup(); loading(true, 'Menyimpan agenda…'); return gsr('apiAgenda', [TOKEN, d], r => { loading(false); if (!r.ok) return react('gagal', r.pesan); react('agenda', r.pesan); muat(true); }); }
+    d.cekPeringatan = true;   // 5.29: server memperingatkan tanggal lampau / bentrok agenda Batal, minta konfirmasi
+    const kirimAg = () => gsr('apiAgenda', [TOKEN, d], r => { loading(false); if (r && r.konfirmasi) { if (!confirm(r.pesan)) return react('bingung', 'Agenda belum disimpan'); d.yakin = true; loading(true, 'Menyimpan agenda…'); return kirimAg(); } if (!r.ok) return react('gagal', r.pesan); react('agenda', r.pesan); muat(true); });
+    tutup(); loading(true, 'Menyimpan agenda…'); return kirimAg(); }
   if (k === 'agsyifa') { if (!g('y1')) return react('bingung', 'Judul agendanya diisi dulu ya'); const kk = arg !== undefined ? D.kalTim[arg] : null;
     const pil = [...sh.querySelectorAll('#yt .on')].map(b => b.dataset.n), semua = pil.includes('Semua tim');
     return run('apiAgendaSyifa', [{ id: kk ? kk.syId : '', judul: g('y1'), tanggal: g('y2'), jam: g('y3'), tag: sh.querySelector('#yk .on').dataset.v, catatan: g('y4'), semua, tim: pil.filter(n => n !== 'Semua tim'), rahasia: $('y5').checked }], 'agenda'); }
