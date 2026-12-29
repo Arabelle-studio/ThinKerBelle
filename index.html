@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="37">
-<script>window.__UIVERSI = 37;</script>
+<meta name="tkb-tampilan" content="39">
+<script>window.__UIVERSI = 39;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -416,21 +416,87 @@ html.meja.malam .shpr b,html.meja.malam .lk,html.meja.malam .pgr b,html.meja.mal
 .qa .qk>.qlh{position:absolute;top:10px;right:10px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--acct);font-weight:600;font-size:13px;display:block}
 .toast button{flex:none;min-height:44px;margin-left:auto;padding:0 14px;border:0;border-radius:999px;background:#fff;color:#7A2552;font-weight:600;font-size:13px;display:none}.toast.ada{pointer-events:auto}.toast.ada button{display:block}
 
-/* 5.44 · Desain baru, warna tetap pink seperti sebelumnya: yang berubah hanya bentuk dan kerapian. Meja sosmed tidak diubah */
-html:not(.meja) .card,html:not(.meja) .mn,html:not(.meja) .prk{border:1px solid var(--line);border-radius:16px;box-shadow:none}
-html:not(.meja) .lipat .lipisi .card{border:0}
-html:not(.meja) .big,html:not(.meja) .sbtn{border-radius:12px}
-html:not(.meja) .seg{border-radius:12px}html:not(.meja) .seg button{border-radius:9px}
-html:not(.meja) .chips button{border-radius:10px}
-html:not(.meja) .round{width:44px;height:44px;border-radius:12px;box-shadow:none}
-html:not(.meja) .mn{min-height:92px;gap:10px;padding:14px}
-html:not(.meja) .bpf,html:not(.meja) .hero{border-radius:18px;box-shadow:none}
-html:not(.meja) .bpn button{border-radius:14px}html:not(.meja) .bpt button{border-radius:12px}
+/* 5.45 · Tampilan lembut (contoh dari pemilik), warna diambil dari logo TKB: latar putih kemerahan, kartu putih lembut, menu bawah putih dengan tombol + pink. Meja sosmed tidak diubah */
+:root[data-theme="light"]:not(.meja){--bg:#FDF6F8;--card:#FFFEFE;--ink:#2A1520;--mut:#85697A;--deep:#D95C89;--mid:#D9789A;--acc:#EFB9CB;--acct:#B0436B;--chip:#F6E6EC;--tile:#F7EAEF;--tile2:#F0DAE2;--line:#EFE0E5;--sh:rgba(130,50,80,.09);--fade:rgba(250,244,246,.92);--okbg:#E3F5EA;--n-pink:#FFDCE7;--n-kuning:#FFEDBF;--n-ungu:#E7DDFD;--n-hijau:#D2F2E0;--n-biru:#D8EAFE}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]):not(.meja){--bg:#FDF6F8;--card:#FFFEFE;--ink:#2A1520;--mut:#85697A;--deep:#D95C89;--mid:#D9789A;--acc:#EFB9CB;--acct:#B0436B;--chip:#F6E6EC;--tile:#F7EAEF;--tile2:#F0DAE2;--line:#EFE0E5;--sh:rgba(130,50,80,.09);--fade:rgba(250,244,246,.92);--okbg:#E3F5EA;--n-pink:#FFDCE7;--n-kuning:#FFEDBF;--n-ungu:#E7DDFD;--n-hijau:#D2F2E0;--n-biru:#D8EAFE}}
+html:not(.meja){--gr:linear-gradient(145deg,#EA84A8,#DF6A94 60%,#D35A86)}
+:root[data-theme="dark"]:not(.meja){--deep:#D67A9C;--mid:#DC93AF;--acct:#E7A9BF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not(.meja){--deep:#D67A9C;--mid:#DC93AF;--acct:#E7A9BF}}
+/* kepala: sapaan besar, nama pink */
+html:not(.meja) .top{gap:10px}html:not(.meja) .top .t{display:flex;flex-direction:column}html:not(.meja) .top small{order:2;font-size:12px;margin-top:2px}
+html:not(.meja) .top b{font-size:21px;line-height:1.2;color:var(--acct)}html:not(.meja) .top .sal{display:block;color:var(--ink)}
+html:not(.meja) .top .rb{flex:none;border:0;background:var(--chip);color:var(--acct);border-radius:50%;box-shadow:none}
+/* kartu */
+html:not(.meja) .card,html:not(.meja) .mn,html:not(.meja) .prk{border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 22px var(--sh)}
+html:not(.meja) .lipat .lipisi .card{border:0;box-shadow:none}
+/* tombol: pil pink */
+html:not(.meja) .big,html:not(.meja) .sbtn{border-radius:999px}
+html:not(.meja) .big:not(.alt),html:not(.meja) .sbtn.pri{background:var(--gr);color:#fff;border-color:var(--deep);box-shadow:0 8px 18px var(--sh)}
+html:not(.meja) .round{width:46px;height:46px;border-radius:50%;background:var(--chip);color:var(--acct);border:0;box-shadow:none}
+html:not(.meja) .seg{background:var(--chip);border-radius:999px;padding:4px}html:not(.meja) .seg button{border-radius:999px;color:var(--mut)}html:not(.meja) .seg button.on{background:var(--gr);color:#fff;box-shadow:0 6px 14px var(--sh)}
+html:not(.meja) .chips button{border-radius:999px;border:1px solid var(--line);background:var(--card)}html:not(.meja) .chips button.on{background:var(--gr);border-color:transparent;color:#fff}
+/* kartu utama: blok pink dengan tombol putih */
+html:not(.meja) .hero,html:not(.meja) .hero.beres,html:not(.meja) .bpf,html:not(.meja) .mscard{background:var(--gr);color:#fff;border:0;border-radius:28px;box-shadow:0 16px 30px rgba(130,50,80,.28)}
+html:not(.meja) .hero .sapa{font-style:normal}html:not(.meja) .hero h2,html:not(.meja) .hero .sapa,html:not(.meja) .hero .prog b,html:not(.meja) .hero .prog small,html:not(.meja) .hero .streak{color:#fff;opacity:1}html:not(.meja) .hero .rg0{stroke:rgba(255,255,255,.35)}html:not(.meja) .hero .rg1{stroke:#fff}
+html:not(.meja) .lanjut{border-radius:26px}html:not(.meja) .lanjut .lt b{white-space:normal;line-height:1.3}html:not(.meja) .lanjut .lb{white-space:normal;max-width:76px;text-align:right;line-height:1.3;font-size:12.5px}
+html:not(.meja) .hero .streak{margin-top:40px;background:rgba(150,10,70,.28);border-color:transparent}
+html:not(.meja) .bpt button{border-radius:999px}
+/* pintasan: pastel berbeda */
+html:not(.meja) .cepat button{border:0;box-shadow:none;border-radius:22px;background:var(--n-pink)}html:not(.meja) .cepat button:nth-child(2){background:var(--n-kuning)}html:not(.meja) .cepat button:nth-child(3){background:var(--n-ungu)}html:not(.meja) .cepat button:nth-child(4){background:var(--n-hijau)}
+html:not(.meja) .cepat button span{background:var(--card);border-radius:50%}
+html:not(.meja) .mn{min-height:100px;gap:12px;padding:16px}html:not(.meja) .mn .ic{border-radius:16px;background:var(--n-pink)!important}
+html:not(.meja) .mn:nth-child(4n+2) .ic{background:var(--n-kuning)!important}html:not(.meja) .mn:nth-child(4n+3) .ic{background:var(--n-ungu)!important}html:not(.meja) .mn:nth-child(4n+4) .ic{background:var(--n-hijau)!important}
+/* menu bawah: putih, + bulat pink */
 @media (max-width:899px){
-html:not(.meja) .nav{left:0;transform:none;width:100%;bottom:0;border-radius:0;box-shadow:none;height:calc(70px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
-html:not(.meja) .nav button.on::after{display:none}
-html:not(.meja) .nav .fab{width:48px;height:48px;border-radius:14px;margin-top:0;border:0;box-shadow:none}
+html:not(.meja) .nav{background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px rgba(120,40,70,.14);border-radius:30px}
+html:not(.meja) .nav button{color:var(--mut)}html:not(.meja) .nav button.on{color:var(--acct)}html:not(.meja) .nav button.on::after{background:var(--deep);bottom:-6px}
+html:not(.meja) .nav .bdg{background:var(--gr);color:#fff}
+html:not(.meja) .nav .fab{background:var(--gr);color:#fff;border:5px solid var(--card);box-shadow:0 10px 22px rgba(130,50,80,.42)}
 }
+/* menu +: baris pastel */
+html:not(.meja) .qa .qk>button:first-child{background:var(--n-pink)!important}html:not(.meja) .qa .qk:nth-child(4n+2)>button:first-child{background:var(--n-kuning)!important}html:not(.meja) .qa .qk:nth-child(4n+3)>button:first-child{background:var(--n-ungu)!important}html:not(.meja) .qa .qk:nth-child(4n+4)>button:first-child{background:var(--n-hijau)!important}
+html:not(.meja) .qa .ic{border-radius:50%}html:not(.meja) .qa .qk>.qlh{border:0;border-radius:999px}
+/* ikon ikut warna kotak */
+html:not(.meja):not([data-theme="dark"]) .cepat button:nth-child(1) span,html:not(.meja):not([data-theme="dark"]) .cepat button:nth-child(1) span svg{color:#B8416C!important}
+html:not(.meja):not([data-theme="dark"]) .mn:nth-child(4n+1) .ic,html:not(.meja):not([data-theme="dark"]) .mn:nth-child(4n+1) .ic svg{color:#B8416C!important}
+html:not(.meja):not([data-theme="dark"]) .qa .qk:nth-child(4n+1)>button:first-child .ic,html:not(.meja):not([data-theme="dark"]) .qa .qk:nth-child(4n+1)>button:first-child .ic svg{color:#B8416C!important}
+html:not(.meja):not([data-theme="dark"]) .cepat button:nth-child(2) span,html:not(.meja):not([data-theme="dark"]) .cepat button:nth-child(2) span svg{color:#96690F!important}
+html:not(.meja):not([data-theme="dark"]) .mn:nth-child(4n+2) .ic,html:not(.meja):not([data-theme="dark"]) .mn:nth-child(4n+2) .ic svg{color:#96690F!important}
+html:not(.meja):not([data-theme="dark"]) .qa .qk:nth-child(4n+2)>button:first-child .ic,html:not(.meja):not([data-theme="dark"]) .qa .qk:nth-child(4n+2)>button:first-child .ic svg{color:#96690F!important}
+html:not(.meja):not([data-theme="dark"]) .cepat button:nth-child(3) span,html:not(.meja):not([data-theme="dark"]) .cepat button:nth-child(3) span svg{color:#6A52B0!important}
+html:not(.meja):not([data-theme="dark"]) .mn:nth-child(4n+3) .ic,html:not(.meja):not([data-theme="dark"]) .mn:nth-child(4n+3) .ic svg{color:#6A52B0!important}
+html:not(.meja):not([data-theme="dark"]) .qa .qk:nth-child(4n+3)>button:first-child .ic,html:not(.meja):not([data-theme="dark"]) .qa .qk:nth-child(4n+3)>button:first-child .ic svg{color:#6A52B0!important}
+html:not(.meja):not([data-theme="dark"]) .cepat button:nth-child(4) span,html:not(.meja):not([data-theme="dark"]) .cepat button:nth-child(4) span svg{color:#2C7A58!important}
+html:not(.meja):not([data-theme="dark"]) .mn:nth-child(4n+4) .ic,html:not(.meja):not([data-theme="dark"]) .mn:nth-child(4n+4) .ic svg{color:#2C7A58!important}
+html:not(.meja):not([data-theme="dark"]) .qa .qk:nth-child(4n+4)>button:first-child .ic,html:not(.meja):not([data-theme="dark"]) .qa .qk:nth-child(4n+4)>button:first-child .ic svg{color:#2C7A58!important}
+/* 5.45 menu +: daftar satu kolom, ringkas */
+.sheet:has(.qa) h2{font-size:18px;line-height:1.25;margin:0 0 10px}.sheet:has(.qa) h2 br{content:'';display:none}.sheet:has(.qa)>small,.sheet:has(.qa) div>small:has(+h2){display:none}
+.qa{grid-template-columns:1fr;gap:6px}.qa .qk:last-child:nth-child(odd){grid-column:auto}
+.qa .qk>button:first-child{flex-direction:row;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:14px}
+.qa .qk>button:first-child>span:last-child{flex:1;min-width:0}.qa .qk>button:not(:only-child):first-child{padding-right:86px}
+.qa .ic{width:36px;height:36px;flex:none;border-radius:12px}.qa .ar{display:none}.qa b{font-size:15px}.qa small{margin-top:1px}
+.qa .qk>.qlh{top:50%;transform:translateY(-50%);min-height:36px;padding:0 14px;border-radius:10px;font-size:12.5px}
+.sheet:has(.qa) .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.sheet:has(.qa) .mini button{min-height:46px;border-radius:12px;justify-content:center;margin:0;padding:4px 6px;font-size:12px;line-height:1.2}
+@media (min-width:900px){html:not(.meja):not([data-theme="dark"]) .nav{background:var(--gr)}}
+/* 5.45 daftar Review: kartu seragam dan ringkas, tombol Drive cukup di halaman detail */
+.rvdaftar{gap:12px;align-items:stretch}
+.rvdaftar .prk{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.rvdaftar .prk .pim{aspect-ratio:4/5;height:auto;width:100%;overflow:hidden;background:var(--tile)}
+.rvdaftar .prk .pim>img{width:100%;height:100%;object-fit:cover;object-position:top}
+.rvdaftar .prk .rvsv{position:absolute;inset:0;object-position:center}
+.rvdaftar .prk .rvplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(36,23,28,.55);color:#fff;font-size:16px;pointer-events:none}
+.rvdaftar .rvik .sbtn{display:none}
+.rvdaftar .prk .pt{padding:10px 12px 12px;flex:1;display:flex;flex-direction:column;gap:4px}
+.rvdaftar .prk .pt>b{font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rvdaftar .chip{font-size:11.5px;padding:3px 9px}
+html:not(.meja):not([data-theme="dark"]) .rvdaftar .rvik{background:var(--n-ungu);color:#6A52B0}
+html:not(.meja):not([data-theme="dark"]) .rvdaftar .prk:nth-child(3n+1) .rvik{background:var(--n-pink);color:#B8416C}
+html:not(.meja):not([data-theme="dark"]) .rvdaftar .prk:nth-child(3n+2) .rvik{background:var(--n-kuning);color:#96690F}
+@media (max-width:599px){.rvdaftar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 5.45 review video tegak */
+.prg.tegak .pim{aspect-ratio:9/16}.prg.tegak .pim .rvplay{inset:0;margin:auto;width:44px;height:44px;font-size:16px}
+.rvtgk{width:min(100%,calc(58vh * 9 / 16));aspect-ratio:9/16;margin:10px auto;border-radius:16px;overflow:hidden;background:#000}.rvtgk iframe{width:100%;height:100%;border:0;display:block}
+.rvpindah{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.rvpindah span{font-size:13px;color:var(--mut)}.rvpindah button:disabled{opacity:.35}
 </style>
 </head><body>
 <style>
@@ -953,7 +1019,7 @@ function nav() {
 function go(t) { tutup(); TAB = t; render(); scrollTo(0, 0); }
 function header() {
   const h = new Date().getHours(), sal = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
-  return `<div class="top"><img src="${LOGO}" alt="Logo Arabelle"><div class="t"><small>${esc(D.tanggal)}${D._lama ? ' · memperbarui…' : ''}</small><b>${sal}, ${esc(D.nama)} 👋</b></div><button class="rb" onclick="gantiTema()" aria-label="Ganti mode siang atau malam">${ic(document.documentElement.classList.contains('malam') ? 'sun' : 'moon', 20)}</button><button class="rb" onclick="cekVersi();react('sapa','Semua sudah versi terbaru ✨')" aria-label="Cek pembaruan">${ic('bell', 20)}</button>${D.meja ? `<button class="rb mjlain" onclick="go('more')" aria-label="Lainnya">${ic('more', 20)}</button>` : ''}</div>`;
+  return `<div class="top"><img src="${LOGO}" alt="Logo Arabelle"><div class="t"><small>${esc(D.tanggal)}${D._lama ? ' · memperbarui…' : ''}</small><b><span class="sal">${sal}, </span>${esc(D.nama)}</b></div><button class="rb" onclick="gantiTema()" aria-label="Ganti mode siang atau malam">${ic(document.documentElement.classList.contains('malam') ? 'sun' : 'moon', 20)}</button><button class="rb" onclick="cekVersi();react('sapa','Semua sudah versi terbaru ✨')" aria-label="Cek pembaruan">${ic('bell', 20)}</button>${D.meja ? `<button class="rb mjlain" onclick="go('more')" aria-label="Lainnya">${ic('more', 20)}</button>` : ''}</div>`;
 }
 function judul(t, s, tombol) { return `<div class="ph"><div><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div>${tombol || ''}</div>`; }
 const kembali = `<button class="back" onclick="go('more')">‹ Lainnya</button>`;
@@ -2979,13 +3045,19 @@ const imgRv = (id, w) => `<img loading="lazy" alt="" referrerpolicy="no-referrer
 function ikonFolderRv(g) {
   const gagal = g.statusBaca === 'gagal', kosongF = g.statusBaca === 'kosong';
   if (!gagal && !kosongF) return `<div class="rvik${g.statusBaca === 'nanti' ? '' : ' rvtunggu'}" data-sampul="${esc(g.folderId)}">${ic('folder', 34)}<small>${g.statusBaca === 'nanti' ? 'Sampul menyusul' : 'Memuat sampul…'}</small></div>`;
-  return `<div class="rvik">${ic(gagal ? 'alert' : 'folder', 34)}<small>${gagal ? 'Folder belum bisa dibaca' : 'Tidak ada foto sampai 3 tingkat folder'}</small>${g.link ? `<a class="sbtn" href="${esc(g.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buka asli di Drive</a>` : ''}</div>`;
+  return `<div class="rvik">${ic(gagal ? 'alert' : 'folder', 34)}<small>${gagal ? 'Folder belum bisa dibaca' : 'Belum ada foto di folder'}</small>${g.link ? `<a class="sbtn" href="${esc(g.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Buka asli di Drive</a>` : ''}</div>`;
+}
+// 5.45: kartu video menampilkan gambar kecil dari Drive + tanda putar; tidak terbaca → ikon seperti biasa
+function sampulVidRv(x) {
+  const id = jlRv(x) === 'video' && x.akses !== false ? idDriveK(x.link) : '';
+  if (!id) return ikonRv(x);
+  return `<div class="rvik">${ic('video', 30)}<small>Video</small></div><img class="rvsv" loading="lazy" alt="" referrerpolicy="no-referrer" src="${thumb(id, 400)}" onerror="if(!this.dataset.k){this.dataset.k=1;this.src=srcRv('${id}',400,0)}else{this.nextElementSibling.remove();this.remove()}"><span class="rvplay" aria-hidden="true">▶</span>`;
 }
 function kartuSeriRv(g) {
   const L = rvList(), i0 = L.findIndex(x => x.id === (g.induk || g.warna[0])), x0 = L[i0] || {}, st = ST_RV[g.status] || ST_RV.Menunggu, n = g.nFolder || g.warna.length || 1;
   const buka = g.v2 ? `bukaSeriRv('${esc(g.id)}')` : `bukaReview(${i0})`;
   const gbr = g.induk ? (g.sampul ? `<img data-rv="${esc(g.sampul)}" data-i="${i0}" alt="" referrerpolicy="no-referrer">` : ikonFolderRv(g))
-    : (g.v2 ? !!g.sampul && !x0._gagal : satuGbr(x0)) ? `<img data-rv="${esc(g.v2 ? g.sampul : x0.fotoId)}" data-i="${i0}" alt="" referrerpolicy="no-referrer">` : ikonRv(x0);
+    : (g.v2 ? !!g.sampul && !x0._gagal : satuGbr(x0)) ? `<img data-rv="${esc(g.v2 ? g.sampul : x0.fotoId)}" data-i="${i0}" alt="" referrerpolicy="no-referrer">` : sampulVidRv(x0);
   const ringkas = [g.cnt.Disetujui && g.cnt.Disetujui + ' setuju', g.cnt.Revisi && g.cnt.Revisi + ' revisi', g.cnt.Menunggu && g.cnt.Menunggu + ' menunggu'].filter(Boolean).join(' · ');
   return `<div class="prk" data-seri="${esc(g.id)}" role="button" tabindex="0" onclick="${buka}" onkeydown="if(event.key==='Enter')${buka}"><div class="pim" style="position:relative">${gbr}${g.v2 && n > 1 ? `<span class="rvnf">${n} folder</span>` : ''}</div>
     <div class="pt"><b>${esc(g.nama)}</b><small><span class="chip ${st[1]}">${st[0]} ${esc(g.status)}</span>${g.v2 ? '' : ` <span class="chip">${(JL_RV[jlRv(x0)] || JL_RV.lainnya)[1]}</span>`}${!g.v2 && x0.revisi ? ` <span class="chip">rev ${x0.revisi}</span>` : ''}</small>
@@ -3026,7 +3098,7 @@ function vReviewSeri() {
   const daftar = RVF === 'Arsip' ? (RVAR.seri || []) : G.filter(g => g.status === RVF);
   if (!daftar.length) return h + kosong('s13', { Menunggu: 'Tidak ada foto yang menunggu review.', Revisi: 'Tidak ada revisi. Semua beres 🎉', Disetujui: 'Belum ada seri yang selesai disetujui.', Arsip: 'Arsip masih kosong.' }[RVF]);
   setTimeout(() => { pasangGbrRv(); pasangSampulRv(); }, 0);
-  return h + `<div class="prg">${daftar.map(kartuSeriRv).join('')}</div>`;
+  return h + `<div class="prg rvdaftar">${daftar.map(kartuSeriRv).join('')}</div>`;
 }
 function vSeriRv(id) {
   const g = seriRv().find(x => x.id === id); if (!g) { RVS = null; return vReviewSeri(); }
@@ -3083,10 +3155,10 @@ function vFolderRv(g) {
   if (!n) return h + `<div class="card"><div class="rvik" style="height:auto;padding:18px 8px">${ic('folder', 34)}<small>Tidak ada foto sampai 3 tingkat folder. ${g.link ? `<a href="${esc(g.link)}" target="_blank" rel="noopener">Buka asli di Drive</a>` : ''}</small></div></div>` + lembar;
   const S = grup.map(k => stKelompokRv(g, k, n)), c = { Disetujui: 0, Revisi: 0, Menunggu: 0 }; S.forEach(s => { c[c[s.st] !== undefined ? s.st : 'Menunggu']++; });
   h += `<div class="acts"><span class="chip ok">${c.Disetujui} disetujui</span><span class="chip no">${c.Revisi} revisi</span><span class="chip wr">${c.Menunggu} menunggu</span></div>`;
-  h += `<div class="prg">${grup.map((k, j) => { const s = ST_RV[S[j].st] || ST_RV.Menunggu, f0 = (k.foto || [])[0], hx = hexRv(k.nama), on = `bukaKelompokRv('${esc(g.id)}',${j})`;
+  if (!LIHAT && D.bolehSetujuV2 && n > 1 && grup.some(k => k.vid) && c.Menunggu >= 2) h += `<button class="big" style="margin-top:10px" onclick="setujuiSemuaRv('${esc(g.id)}')">✅ Setujui semua yang menunggu (${c.Menunggu})</button>`;
+  h += `<div class="prg${grup.some(k => k.vid) ? ' tegak' : ''}">${grup.map((k, j) => { const s = ST_RV[S[j].st] || ST_RV.Menunggu, f0 = (k.foto || [])[0], hx = hexRv(k.nama), on = `bukaKelompokRv('${esc(g.id)}',${j})`;
     return `<div class="prk" role="button" tabindex="0" onclick="${on}" onkeydown="if(event.key==='Enter')${on}"><div class="pim" style="position:relative">${f0 ? imgRv(f0.id, 400) : ic('folder', 34)}${k.vid ? '<span class="rvplay" aria-hidden="true">▶</span>' : ''}${hx ? `<span class="rvdot kecil rvdotp" style="background:${hx}"></span>` : ''}</div>
       <div class="pt"><b>${esc(k.nama)}</b><small>${k.vid ? '🎬 Video' : (k.foto || []).length + ' foto'}${k.sub ? ' · ' + esc(k.sub) : ''}</small><small><span class="chip ${s[1]}">${s[0]} ${esc(S[j].st)}</span>${S[j].x.revisi ? ` <span class="chip">rev ${S[j].x.revisi}</span>` : ''}</small></div></div>`; }).join('')}</div>`;
-  if (!LIHAT && D.bolehSetujuV2 && n > 1 && grup.some(k => k.vid) && c.Menunggu >= 2) h += `<button class="big" style="margin-top:10px" onclick="setujuiSemuaRv('${esc(g.id)}')">✅ Setujui semua yang menunggu (${c.Menunggu})</button>`;
   if (d.terpotong) h += `<div class="mswarn" style="margin-top:10px">⚠️ Folder terlalu besar: hanya sebagian foto yang terbaca. Sebaiknya pecah jadi beberapa seri.</div>`;
   if (c.Disetujui === n) h += `<div class="info">✅ Semua folder ${esc(g.nama)} sudah disetujui. Folder seri dipindah ke ThinKerBelle · Foto Final.</div>`;
   return h;
@@ -3097,13 +3169,20 @@ function bukaKelompokRv(gid, j) {
   GLS[sk] = { foto: k.foto || [], judul: k.nama, sub: g.nama + (g.jenis ? ' · ' + g.jenis : ''), induk: g.induk, folderId: k.id, gid: gid, j: j, pengunggah: x.oleh || g.oleh };
   bukaKelompokRv.a = [gid, j];
   buka(`<h2>${esc(g.nama)}${n > 1 ? ' · ' + esc(k.nama) : ''}</h2><div class="acts" style="margin-top:0"><span class="chip ${st[1]}">${st[0]} ${esc(S.st)}</span>${g.jenis ? `<span class="chip">${esc(g.jenis)}</span>` : ''}${x.revisi ? `<span class="chip">revisi ke-${x.revisi}</span>` : ''}</div>
-    ${gridFotoF(k.foto, i => `bukaGaleriRv('${esc(sk)}',${i})`)}
+    ${k.vid ? pemutarRv(g, k, j, d.grup) : gridFotoF(k.foto, i => `bukaGaleriRv('${esc(sk)}',${i})`)}
     <div class="rvlk"><a class="sbtn" href="https:\/\/drive.google.com/${k.vid ? 'file/d' : 'drive/folders'}/${esc(k.id)}${k.vid ? '/view' : ''}" target="_blank" rel="noopener">${ic('link', 14)} Buka asli di Drive</a></div>
     <div class="card"><small style="display:block">📤 ${esc(x.oleh || g.oleh)} · ${esc(x.waktu || g.waktu)}</small>${x.reviewer && S.st !== 'Menunggu' ? `<small style="display:block">${S.st === 'Disetujui' ? '✅' : '✏️'} ${esc(x.reviewer === 'Syifa' ? 'Umi Syifa' : x.reviewer)} · ${esc(x.waktuReview)}</small>` : ''}
       ${x.pesan ? `<div class="info">💬 Catatan pengaju: ${esc(x.pesan)}</div>` : ''}${x.catatan && S.st !== 'Menunggu' ? `<div class="info">✏️ ${esc(x.catatan)}</div>` : ''}${x.riwayat ? riwayatPutaranRv(x.riwayat) : ''}</div>
     ${S.st === 'Revisi' ? `<div class="info">✏️ Untuk revisi: ${k.vid ? 'unggah versi baru file video ini di Drive (Kelola versi)' : 'ganti atau tambah foto di folder Drive ini'}, lalu ketuk <b>Perbarui revisi</b>. Catatan putaran ini pindah ke Riwayat.</div>${!x.arsip && !LIHAT && ((x.oleh || g.oleh) === D.nama || D.leaderRv) ? `<button class="big" onclick="perbaruiRevisiRv('${esc(gid)}',${j})">📤 Perbarui revisi</button>` : ''}` : ''}
     ${!x.arsip && D.bolehSetujuV2 && S.st === 'Disetujui' ? `<div class="info">✅ Disetujui${x.reviewer ? ' oleh ' + esc(x.reviewer) : ''}.</div><button class="big alt" onclick="keputusanRv('${esc(gid)}',${j},'batal')">↩️ Batalkan persetujuan</button>` : ''}
     ${!x.arsip && D.bolehSetujuV2 && S.st !== 'Disetujui' ? `<button class="big" onclick="keputusanRv('${esc(gid)}',${j},'setuju')">✅ Setujui ${k.vid ? 'video ini' : 'folder ini'}</button><div class="fm"><textarea id="rvc" style="min-height:70px" placeholder="${k.vid ? 'Catatan revisi untuk video ini (wajib diisi)' : 'Catatan revisi (boleh kosong kalau sudah ada tanda atau komentar di foto)'}" oninput="drafRv('${esc(kunci)}',this.value)">${esc(RVC[kunci] || '')}</textarea></div><button class="big alt" onclick="keputusanRv('${esc(gid)}',${j},'revisi')">✏️ Minta revisi</button>` : ''}`);
+}
+// 5.45: video tampil tegak langsung di lembar keputusan (pemutar Drive di dalam app), dengan tombol pindah ke video sebelum/sesudahnya
+function pemutarRv(g, k, j, grup) {
+  const vid = grup.map((x, i) => x.vid ? i : -1).filter(i => i >= 0), p = vid.indexOf(j), f = (k.foto || []).find(x => x.v) || { id: k.id };
+  const pindah = (i, teks, label) => `<button type="button" class="sbtn" aria-label="${label}" ${i === undefined ? 'disabled' : `onclick="bukaKelompokRv('${esc(g.id)}',${i})"`}>${teks}</button>`;
+  return `<div class="rvtgk"><iframe src="https:\/\/drive.google.com/file/d/${encodeURIComponent(f.id)}/preview" title="${esc(k.nama)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>` +
+    (vid.length > 1 ? `<div class="rvpindah">${pindah(vid[p - 1], '‹ Sebelumnya', 'Video sebelumnya')}<span>${p + 1} dari ${vid.length}</span>${pindah(vid[p + 1], 'Berikutnya ›', 'Video berikutnya')}</div>` : '');
 }
 // Paket 6 tahap 2: setujui semua folder/video yang masih menunggu sekaligus (hanya muncul bila seri berisi video, jadi saklar REVIEW_VIDEO mati = tidak tampil)
 function setujuiSemuaRv(gid) {
@@ -3651,7 +3730,8 @@ function vAkun() {
     <div class="card"><h3>🔒 Keamanan</h3><small style="color:var(--mut)">HP ini sudah diingat. Kalau HP dipinjam atau dijual, tekan keluar.</small><button class="big" style="background:#C2456B" onclick="if(confirm('Keluar dari ThinKerBelle di HP ini?'))keluar()">🚪 Keluar dari HP ini</button></div>`;
 }
 function buka(h) { $('sheet').innerHTML = '<div class="grab"></div>' + h; $('sheet').classList.add('show'); $('dim').classList.add('show'); document.body.classList.add('lembar'); const f = $('fab'); if (f) f.classList.add('open'); $('sheet').scrollTop = 0; }
-function tutup() { KOTOR = false; $('nav').classList.remove('ngetik'); $('sheet').classList.remove('show'); $('dim').classList.remove('show'); document.body.classList.remove('lembar'); const f = $('fab'); if (f) f.classList.remove('open'); }
+function tutup() { KOTOR = false; $('sheet').querySelectorAll('iframe').forEach(x => x.remove());   // 5.45: pemutar video berhenti saat lembar ditutup
+  $('nav').classList.remove('ngetik'); $('sheet').classList.remove('show'); $('dim').classList.remove('show'); document.body.classList.remove('lembar'); const f = $('fab'); if (f) f.classList.remove('open'); }
 // 5.36: kartu menu + → halaman daftar yang sudah ada. Laporan harian hanya punya daftar untuk pimpinan (Tugas → Tim & laporan).
 const QLIHAT = { lapor: () => D.pimpinan ? "TSEG='tim';go('task')" : '', caption: () => "KSEG='sos';go('cal')", rab: () => "go('rab')", dana: () => "go('rab')", agenda: () => "go('agenda')", ide: () => "go('bankide')", produk: () => "go('produk')", agsyifa: () => "go('agenda')", syifa: () => "KSEG='sos';FILTER='semua';go('cal')" };
 function quick() {
@@ -3662,7 +3742,7 @@ function quick() {
   if (D.aspri) q.push(['agsyifa', '🗓️', 'Agenda Umi Syifa', 'Atur jadwal Syifa', 'var(--tile)']);
   if (D.bolehSyifa) q.push(['syifa', '🌸', 'Posting Syifa', 'Jadwal konten Umi Syifa', 'var(--tile)']);
   const mini = [['catatan', '📌 Catatan'], ['izin', '🌴 Izin / sakit / cuti'], ['agenda', '🗓️ Agenda'], ['materi', '📄 Materi launching']].concat(D.pimpinan ? [['perintah', '📣 Perintah']] : []).filter(m => !q.some(x => x[0] === m[0]));
-  buka(`<small style="font-size:14px;color:var(--mut)">Hai, ${esc(D.nama)} 👋</small><h2>Mau catat<br>apa hari ini?</h2><div class="qa">${q.map(x => { const lh = QLIHAT[x[0]] ? QLIHAT[x[0]]() : ''; return `<div class="qk"><button onclick="${x[0] === 'produk' ? "bukaForm('produk')" : "bukaForm('" + x[0] + "')"}" style="background:${x[4]}"><span class="ic">${x[1]}</span>${lh ? '' : '<span class="ar">↗</span>'}<span><b>${x[2]}</b><small>${x[3]}</small></span></button>${lh ? `<button class="qlh" onclick="${lh}" aria-label="Lihat daftar: ${x[2]}">Lihat</button>` : ''}</div>`; }).join('')}</div>
+  buka(`<small style="font-size:14px;color:var(--mut)">Hai, ${esc(D.nama)} 👋</small><h2>Mau catat <br>apa hari ini?</h2><div class="qa">${q.map(x => { const lh = QLIHAT[x[0]] ? QLIHAT[x[0]]() : ''; return `<div class="qk"><button onclick="${x[0] === 'produk' ? "bukaForm('produk')" : "bukaForm('" + x[0] + "')"}" style="background:${x[4]}"><span class="ic">${x[1]}</span>${lh ? '' : '<span class="ar">↗</span>'}<span><b>${x[2]}</b><small>${x[3]}</small></span></button>${lh ? `<button class="qlh" onclick="${lh}" aria-label="Lihat daftar: ${x[2]}">Lihat</button>` : ''}</div>`; }).join('')}</div>
     <div class="mini">${mini.map(m => `<button onclick="bukaForm('${m[0]}')">${m[1]}</button>`).join('')}</div>`);
 }
 $('dim').onclick = tutup;
