@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="42">
-<script>window.__UIVERSI = 42;</script>
+<meta name="tkb-tampilan" content="43">
+<script>window.__UIVERSI = 43;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -219,7 +219,8 @@ pre{white-space:pre-wrap;font:13.5px 'Outfit',sans-serif;margin:0}
 .a-pulse{animation:pulse 1s}@keyframes pulse{25%{transform:scale(1.15)}50%{transform:scale(.97)}75%{transform:scale(1.1)}}
 .a-wiggle{animation:wig 1.1s infinite}@keyframes wig{10%,30%,50%,70%{transform:rotate(-5deg)}20%,40%,60%,80%{transform:rotate(5deg)}}
 .a-jolt{animation:jolt .6s}@keyframes jolt{15%{transform:scale(1.25) translateY(-12px)}30%{transform:scale(.95)}45%{transform:scale(1.08) rotate(-3deg)}}
-.idle{animation:float 3.4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-6px) rotate(-2deg)}}
+.idle{animation:napas 4.2s ease-in-out infinite;transform-origin:50% 90%}@keyframes napas{50%{transform:scale(1.025,1.04)}}
+.mk-goyang{animation:mkgoyang 1.8s ease-in-out infinite;transform-origin:50% 90%}@keyframes mkgoyang{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 .fx{position:fixed;pointer-events:none;font-size:20px;z-index:22;animation:fly 1.3s ease-out forwards}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #E77FA6;outline-offset:2px}
 .cols,.col{display:flex;flex-direction:column;gap:18px;min-width:0}.cards{display:flex;flex-direction:column;gap:18px}
@@ -528,7 +529,7 @@ setTimeout(function () { if (!window.__siap) { var v = document.getElementById('
 <div class="updw" id="updw" role="dialog" aria-modal="true" aria-labelledby="updwj"><div><img id="updwimg" alt=""><h2 id="updwj">Ada pembaruan ThinKerBelle</h2><p id="updwt">Semua data sudah terkirim. Ketuk tombol di bawah untuk memakai versi terbaru.</p><ul id="updwl"></ul><button class="big" id="updwbtn">Perbarui sekarang</button></div></div>
 <div class="upd" id="notifbar" role="status"><img id="notifimg" alt=""><p><b id="notift1">Nyalakan notifikasi 🔔</b><span id="notift2">Diingatkan perintah baru, balasan, &amp; 1 jam sebelum posting/agenda.</span></p><button id="notifbtn" onclick="notifNyalakan()">Nyalakan</button><button onclick="notifNanti()" aria-label="Nanti saja" style="background:transparent;color:#fff;padding:9px 6px">✕</button></div>
 <div class="toast" id="toast" role="status"><img id="tim" alt=""><span id="tt"></span><button id="tlh" type="button"></button></div>
-<div id="load"><img src="" id="loadimg" class="a-wiggle" alt=""><span id="loadt">Memuat…</span></div>
+<div id="load"><img src="" id="loadimg" class="mk-goyang" alt=""><span id="loadt">Memuat…</span></div>
 <script>
 // ===== ThinKerBelle · tampilan GitHub: penghubung ke server Apps Script (dibuat otomatis oleh buat_github.command) =====
 (function () {
@@ -598,9 +599,9 @@ const UI_N = UJI_N !== null ? UJI_N : DI_GITHUB ? window.__UIVERSI : Number(CFG.
 // Folder halaman ini (bukan URL_PUBLIK), supaya index uji di subfolder membuktikan & memuat ulang dirinya sendiri
 const BASE_HAL = location.origin + location.pathname.replace(/[^/]*$/, '');
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP' + '\u002F\u002F\u002FyH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-let STK_DATA = {}; try { STK_DATA = JSON.parse(localStorage.getItem('arabelleStiker1') || '{}') || {}; } catch (e) {}
+let STK_DATA = {}; try { STK_DATA = JSON.parse(localStorage.getItem('arabelleStiker2') || '{}') || {}; localStorage.removeItem('arabelleStiker1'); } catch (e) {}   /* 5.42: maskot baru, simpanan lama dibuang */
 const STK = new Proxy({}, { get: (o, k) => STK_DATA[k] || BLANK });
-function muatStiker() { if (STK_DATA.s00) return; google.script.run.withSuccessHandler(x => { if (!x || !x.s00) return; STK_DATA = x; try { localStorage.setItem('arabelleStiker1', JSON.stringify(x)); } catch (e) {} if (D && !$('sheet').classList.contains('show')) render(); }).withFailureHandler(() => {}).apiStiker(); }
+function muatStiker() { if (STK_DATA.s00) return; google.script.run.withSuccessHandler(x => { if (!x || !x.s00) return; STK_DATA = x; if (x.s47) try { localStorage.setItem('arabelleStiker2', JSON.stringify(x)); } catch (e) {} if (D && !$('sheet').classList.contains('show')) render(); }).withFailureHandler(() => {}).apiStiker(); }
 // 5.20 mode malam burgundi: html.malam = tema gelap sedang dipakai (Gelap, atau Otomatis + HP gelap); html.meja = akun MEJA_SOSMED
 function malamMeja() { let t = 'auto'; try { t = localStorage.getItem('arabelleTema') || 'auto'; } catch (e) {} const el = document.documentElement, mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
   el.classList.toggle('malam', t === 'dark' || (t === 'auto' && !!(mq && mq.matches))); el.classList.toggle('meja', !!(typeof D !== 'undefined' && D && D.meja));
@@ -644,11 +645,15 @@ const WARNA = ['#DE6E95', '#C26489', '#B9466F', '#E58FAF', '#A94D75', '#B9466F']
 const warnaNama = n => WARNA[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % WARNA.length];
 function kabariInduk(m) { try { window.top.postMessage(m, '*'); } catch (e) {} }
 if (TOKEN) kabariInduk({ arabelleToken: TOKEN });
-const R = { sapa: ['s32', 'a-bounce'], lapor: ['s12', 'a-bounce', '✨'], baca: ['s20', 'a-pulse'], selesai: ['s13', 'a-jump', '🎉'], nota: ['s12', 'a-bounce', '✨'], caption: ['s33', 'a-pulse', '💗'],
-  auto: ['s13', 'a-jump', '🚀'], izin: ['s20', 'a-wiggle'], ide: ['s03', 'a-jolt', '💡'], up: ['s13', 'a-jump', '🎊'], kerja: ['s11', 'a-wiggle'], bingung: ['s22', 'a-shake'], gagal: ['s23', 'a-jolt'],
-  perintah: ['s03', 'a-jolt', '📣'], agenda: ['s12', 'a-bounce', '🗓️'], materi: ['s33', 'a-pulse', '📄'], post: ['s13', 'a-jump', '✅'], catatan: ['s12', 'a-bounce', '📌'] };
+const R = { sapa: ['s32', 'a-bounce'], lapor: ['s02', 'a-bounce', '✨'], baca: ['s20', 'a-pulse'], selesai: ['s13', 'a-jump', '🎉'], nota: ['s12', 'a-bounce', '✨'], caption: ['s12', 'a-pulse', '💗'],
+  auto: ['s13', 'a-jump', '🚀'], izin: ['s33', 'a-pulse'], ide: ['s03', 'a-jolt', '💡'], up: ['s31', 'a-jump', '🎊'], kerja: ['s10', 'mk-goyang'], bingung: ['s22', 'a-shake'], gagal: ['s23', 'a-jolt'],
+  perintah: ['s02', 'a-bounce', '📣'], agenda: ['s12', 'a-bounce', '🗓️'], materi: ['s20', 'a-pulse', '📄'], post: ['s13', 'a-jump', '✅'], catatan: ['s12', 'a-bounce', '📌'] };
 function fx(e, x, y) { for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.className = 'fx'; s.textContent = e; s.style.left = x + 'px'; s.style.top = y + 'px';
   s.style.setProperty('--x', (Math.random() * 220 - 110) + 'px'); s.style.setProperty('--y', (-Math.random() * 160 - 30) + 'px'); s.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg'); document.body.appendChild(s); setTimeout(() => s.remove(), 1400); } }
+/* 5.42: maskot Beranda berkedip (s00 ke s01) hanya saat diam; tidak jalan bila pengguna memilih kurangi gerakan */
+function kedipMaskot() { const m = $('mas'); if (document.hidden || TAB !== 'home' || !m || m.className !== 'mas idle' || !STK_DATA.s00 || !STK_DATA.s01 || m.src !== STK_DATA.s00 || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  m.src = STK_DATA.s01; setTimeout(() => { if (m.src === STK_DATA.s01) m.src = STK_DATA.s00; }, 240); return true; }
+setInterval(kedipMaskot, 4600);
 function react(k, teks, lihat) {   // lihat (5.36, opsional) = { label, buka }: tombol di pemberitahuan, tampil 8 detik
   const r = R[k] || R.sapa, m = $('mas');
   if (!lihat && m && TAB === 'home' && !$('sheet').classList.contains('show')) {
@@ -660,7 +665,7 @@ function react(k, teks, lihat) {   // lihat (5.36, opsional) = { label, buka }: 
   if (tl) { tl.textContent = lihat ? lihat.label : ''; tl.onclick = lihat ? () => { t.classList.remove('show', 'ada'); lihat.buka(); } : null; } t.classList.add('show');
   clearTimeout(react.t); react.t = setTimeout(() => t.classList.remove('show', 'ada'), lihat ? 8000 : 3000); if (r[2]) { const q = t.getBoundingClientRect(); fx(r[2], q.left + 40, q.top); }
 }
-function loading(on, t) { $('load').style.display = on ? 'flex' : 'none'; if (on && !$('loadimg').src.startsWith('data')) $('loadimg').src = STK.s11; if (t) $('loadt').textContent = t; }
+function loading(on, t) { $('load').style.display = on ? 'flex' : 'none'; if (on) $('loadimg').src = STK.s11; if (t) $('loadt').textContent = t; }
 let LIHAT = '', SAYA = null;   // mode lihat akun tim (leader)
 let PDF_JALAN = false, PDF_URL = '', PDF_FILE = null;   // PDF RAB sedang disiapkan / hasil terakhir
 const BACA_SAJA = /^api(JadwalLaunching|Terlaris|TerlarisKonten|Muat|MuatSebagai|Tambahan|TambahanSebagai|Produk|Shoot|Versi|Stiker|Materi|Report|Rapor|Pratinjau|Perintahku|Kesehatan|NotifInfo|LaporError|DaftarNama|ShootRekap|BankIde|Pengganti|FreelanceRekap|IdeLokasi|MejaDash|MejaKonten|MejaIde|ShootPdf|Riwayat|RiwayatDetail|BankPhotoshoot|BankRiwayat|PengajuanRab|PengajuanRabDetail)$/;
@@ -767,7 +772,7 @@ document.addEventListener('click', e => {
 function laporError(p, tempat) { try { if (TOKEN && !laporError[p]) { laporError[p] = 1; google.script.run.withFailureHandler(() => {}).apiLaporError(TOKEN, String(p).slice(0, 400), tempat || TAB); } } catch (e) {} }
 function gagalMuat(pesan) { laporError(pesan, 'gagal muat');
   loading(false); $('nav').style.display = 'none';
-  $('view').innerHTML = `<div class="login"><img src="${typeof S !== 'undefined' ? STK.s22 : ''}" alt=""><h1 style="font-size:24px">Aplikasi belum bisa dimuat</h1>
+  $('view').innerHTML = `<div class="login"><img src="${STK.s40}" alt=""><h1 style="font-size:24px">Aplikasi belum bisa dimuat</h1>
     <div class="card" style="text-align:left;margin-top:14px"><b>Pesan error:</b><pre style="margin-top:6px;color:#B9466F">${esc(pesan)}</pre>
     <small style="display:block;color:var(--mut);margin-top:10px">Screenshot layar ini lalu kirim ke admin. Versi ${esc(VERSI)}</small>
     <button class="big" onclick="location.reload()">Coba lagi</button><button class="big alt" onclick="${CFG.kodePaten ? "if(confirm('Keluar dari perangkat ini? Sesudahnya perlu PIN untuk masuk lagi.'))keluar()" : 'keluar()'}">Masuk ulang</button></div></div>`;
@@ -844,7 +849,7 @@ function cekHasilUpdate() { const ke = Number(lsAmbil(UPD_KE)) || 0; if (!ke) re
   tampilManual(ke);
 }
 function tampilManual(N) { if (tampilManual.sudah) return; tampilManual.sudah = true;
-  $('updimg').src = STK.s03; $('updj').textContent = 'Pembaruan belum masuk'; $('updt').textContent = 'Tutup ThinKerBelle sepenuhnya, lalu buka lagi.'; $('updbtn').style.display = '';
+  $('updimg').src = STK.s22; $('updj').textContent = 'Pembaruan belum masuk'; $('updt').textContent = 'Tutup ThinKerBelle sepenuhnya, lalu buka lagi.'; $('updbtn').style.display = '';
   $('updbtn').textContent = 'Lihat caranya'; $('updbtn').onclick = langkahManual; $('upd').classList.add('show'); setTimeout(() => $('upd').classList.remove('show'), 12000);
 }
 function langkahManual() { $('upd').classList.remove('show'); const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -957,7 +962,7 @@ function berhasilKP(token, judul) {
 function layarKunciKP(detik, pesan) {
   if (detik) { KP.sampai = performance.now() + detik * 1000; KP.pesanKunci = pesan; }
   KP.fase = 'kunci'; KP.pin = '';
-  layarKP(`<img class="kplogo" src="${STK.s32}" alt=""><h1>Masuk dikunci</h1><p>${esc(KP.pesanKunci || 'Salah 5 kali, masuk dikunci. ' + KP_LUPA)}</p>
+  layarKP(`<img class="kplogo" src="${STK.s22}" alt=""><h1>Masuk dikunci</h1><p>${esc(KP.pesanKunci || 'Salah 5 kali, masuk dikunci. ' + KP_LUPA)}</p>
     <div class="kpjam" id="kp_jam" role="timer" aria-live="off"></div><small style="color:var(--mut)">PIN bisa dicoba lagi setelah hitungan selesai.</small>${padKP(' disabled')}
     <button class="kplink" onclick="layarWaKP()">Masuk dengan kode WA</button>`);
   const jalan = () => { const s = Math.max(0, Math.ceil((KP.sampai - performance.now()) / 1000)), el = $('kp_jam'); if (!el) return clearInterval(KP.iv);
@@ -1024,7 +1029,9 @@ function header() {
 }
 function judul(t, s, tombol) { return `<div class="ph"><div><h1>${t}</h1>${s ? `<p>${s}</p>` : ''}</div>${tombol || ''}</div>`; }
 const kembali = `<button class="back" onclick="go('more')">‹ Lainnya</button>`;
-const kosong = (st, t) => `<div class="card empty"><img src="${STK[st]}" alt="">${t}</div>`;
+/* 5.42: s11 bergoyang kecil, s22 bergetar sekali; layar Preview & approval tetap tanpa gerakan */
+const GERAK_KOSONG = { s11: 'mk-goyang', s22: 'a-shake' };
+const kosong = (st, t) => `<div class="card empty"><img src="${STK[st]}"${GERAK_KOSONG[st] && TAB !== 'review' ? ` class="${GERAK_KOSONG[st]}"` : ''} alt="">${t}</div>`;
 // Kerangka kartu (App 5.11): 6 kartu abu-abu selagi Preview & approval dimuat pertama kali (tanpa cache HP)
 const kerangkaRv = () => `<div class="prg" aria-busy="true" aria-label="Memuat preview & approval">${'<div class="prk rvsk"><div class="pim"></div><div class="pt"><i></i><i></i></div></div>'.repeat(6)}</div>`;
 // deretan chip yang bisa digeser (data-gulir) tidak kembali ke kiri setiap render ulang
@@ -1333,7 +1340,7 @@ function vTask() {
   let h = header() + (D.pimpinan ? `<div class="seg"><button class="${TSEG === 'aku' ? 'on' : ''}" onclick="TSEG='aku';render()">👤 Tugasku</button><button class="${TSEG === 'tim' ? 'on' : ''}" onclick="TSEG='tim';render()">👥 Tim &amp; laporan</button></div>` : '');
   if (D.pimpinan && TSEG === 'tim') return h + vTim();
   h += '<div class="sh"><h3>Hari ini</h3></div>';
-  h += D.tugas.length ? `<div class="card">${D.tugas.map(x => `<div class="lc"><div class="d" style="font-size:20px;padding:9px 0">${x.ikon}</div><div class="x"><b>${esc(x.judul)}</b><small class="${x.telat ? '' : ''}" style="${x.telat ? 'color:#C2456B;font-weight:600' : ''}">${esc(x.sub)}</small></div></div>`).join('')}</div>` : kosong('s21', 'Aman, nggak ada tugas khusus hari ini 😌');
+  h += D.tugas.length ? `<div class="card">${D.tugas.map(x => `<div class="lc"><div class="d" style="font-size:20px;padding:9px 0">${x.ikon}</div><div class="x"><b>${esc(x.judul)}</b><small class="${x.telat ? '' : ''}" style="${x.telat ? 'color:#C2456B;font-weight:600' : ''}">${esc(x.sub)}</small></div></div>`).join('')}</div>` : kosong('s30', 'Aman, nggak ada tugas khusus hari ini 😌');
   if (D.besok.length) h += `<div class="sh"><h3>Besok</h3></div><div class="card">${D.besok.map(x => `<div class="lc"><div class="d" style="font-size:20px;padding:9px 0">${x.ikon}</div><div class="x"><b>${esc(x.judul)}</b><small>${esc(x.sub)}</small></div></div>`).join('')}</div>`;
   if (D.job.length) { const sl = D.job.filter(j => j.selesai).length, p = Math.round(sl / D.job.length * 100);
     h += `<div class="sh"><h3>Jobdesk launching</h3></div><div class="card"><b>${sl} dari ${D.job.length} selesai</b><div class="bar" style="height:10px"><i style="width:${p}%"></i></div></div>` +
@@ -1373,7 +1380,7 @@ let SEHAT = null;
 function vSehat() {
   const k = SEHAT || D.kesehatan;
   let h = kembali + judul('Kesehatan sistem', k ? 'Dicek ' + esc(k.waktu) : 'Belum pernah dicek', `<button class="round" onclick="cekSehat()" aria-label="Cek ulang">${ic('spark', 22)}</button>`);
-  if (!k || !k.item) return h + kosong('s11', 'Ketuk tombol di kanan atas untuk mengecek.');
+  if (!k || !k.item) return h + kosong('s47', 'Ketuk tombol di kanan atas untuk mengecek.');
   return h + `<div class="card">${k.item.map(x => `<div class="lc" style="align-items:flex-start"><span class="chip ${x.st === 'ok' ? 'ok' : x.st === 'warn' ? 'wr' : 'no'}">${x.st === 'ok' ? 'Aman' : x.st === 'warn' ? 'Cek' : 'Masalah'}</span><div class="x"><b>${esc(x.nama)}</b><small>${esc(x.ket)}</small></div></div>`).join('')}</div>
     <small style="display:block;color:var(--mut);margin:6px 4px">Dicek otomatis tiap pagi. Kalau ada masalah, leader &amp; admin dikabari lewat WA.</small>`;
 }
@@ -1381,8 +1388,8 @@ function cekSehat() { loading(true, 'Mengecek sistem…'); gsr('apiKesehatan', [
 
 const TUR = [['s32', 'Selamat datang di ThinKerBelle! 👋', 'Semua kerjaan harian ada di sini: tugas, posting, laporan, dan kabar tim.'],
   ['s12', 'Lapor harian lewat tombol ＋', 'Ketuk tombol ＋ di tengah bawah → Lapor harian. Bisa lampirkan foto hasil kerja juga.'],
-  ['s33', 'Kalender & caption', 'Tulis caption & jadwalkan posting di tab Kalender. Pilih Auto post supaya tayang sendiri.'],
-  ['s13', 'Perintah & kabar tim', 'Perintah dari owner/leader muncul di Beranda. Tandai Dibaca, balas, lalu ✅ Selesai.'],
+  ['s10', 'Kalender & caption', 'Tulis caption & jadwalkan posting di tab Kalender. Pilih Auto post supaya tayang sendiri.'],
+  ['s02', 'Perintah & kabar tim', 'Perintah dari owner/leader muncul di Beranda. Tandai Dibaca, balas, lalu ✅ Selesai.'],
   ['s03', 'Cari menu lain', 'Buka Lainnya: catatan, agenda, materi launching, izin, dan lainnya. Ada kotak cari di atasnya.']];
 function tur(i) {
   const t = TUR[i]; if (!t) { try { localStorage.setItem('arabelleTur1', '1'); } catch (e) {} tutup(); return; }
@@ -1464,7 +1471,7 @@ function vRab() {
 }
 function vAppr() {
   const a = D.approval || []; let h = kembali + judul('Approval', 'Konten berstatus Review'); setTimeout(muatPratinjau, 0);
-  if (!a.length) return h + kosong('s33', 'Tidak ada konten yang menunggu approval 🎉');
+  if (!a.length) return h + kosong('s31', 'Tidak ada konten yang menunggu approval 🎉');
   return h + a.map((x, i) => `<div class="card"><div class="acts" style="margin:0 0 8px"><span class="chip">${ikonPlat(x.plat)} ${esc(x.plat)}</span><span class="chip">📅 ${esc(x.tgl)} ${esc(x.jam)}</span><span class="chip">👤 ${esc(x.pic)}</span></div>
     <h3>${esc(x.topik)}</h3>${x.file ? `<img class="prv" id="prv${i}" alt="Pratinjau konten" src="${PRV[x.file] || BLANK}">` : ''}<pre style="background:var(--bg);border-radius:14px;padding:10px">${x.teks ? esc(x.teks) : '(caption kosong)'}</pre>${x.file ? `<a href="${esc(x.file)}" target="_blank" style="font-size:13px;font-weight:600">🖼️ Buka file konten</a>` : ''}
     <div class="fm"><textarea id="cat${i}" placeholder="Catatan (wajib kalau minta revisi)" style="min-height:58px;margin-top:10px"></textarea></div>
@@ -1491,7 +1498,7 @@ function periodeMeja(R, apa) {
 function siapMeja(R, apa) {   // null = boleh lanjut menggambar; teks = kartu kosong / galat
   if (!R) { setTimeout(() => muatMeja(MJ.jenis, MJ.idx, apa), 0); return kosong('s11', 'Menghitung angka…'); }
   if ((R.jenis && R.jenis !== MJ.jenis) || (MJ.idx != null && R.idx != null && R.idx !== MJ.idx)) { setTimeout(() => muatMeja(MJ.jenis, MJ.idx, apa), 0); return kosong('s11', 'Menghitung angka…'); }
-  if (R.galat) return kosong('s22', 'Belum bisa dimuat: ' + esc(R.galat) + `<br><button class="sbtn pri" style="margin-top:10px" onclick="muatMeja(MJ.jenis,MJ.idx,'${apa}')">Coba lagi</button>`);
+  if (R.galat) return kosong('s40', 'Belum bisa dimuat: ' + esc(R.galat) + `<br><button class="sbtn pri" style="margin-top:10px" onclick="muatMeja(MJ.jenis,MJ.idx,'${apa}')">Coba lagi</button>`);
   if (R.tolak) return kosong('s22', esc(R.pesan));
   if (R.kosong) return kosong('s21', esc(R.kosong));
   return null;
@@ -1547,7 +1554,7 @@ function vMejaIde() {
     `<div class="seg"><button class="${t2 === 'konten' ? 'on' : ''}" onclick="MJ.it='konten';render()">💡 Bank konten</button><button class="${t2 === 'lokasi' ? 'on' : ''}" onclick="MJ.it='lokasi';render()">📍 Bank lokasi</button></div>`;
   const R = MJ.ide;
   if (!R) { setTimeout(muatMejaIde, 0); return h + kosong('s11', 'Memuat ide…'); }
-  if (R.galat) return h + kosong('s22', 'Belum bisa dimuat: ' + esc(R.galat) + `<br><button class="sbtn pri" style="margin-top:10px" onclick="MJ.ide=null;render()">Coba lagi</button>`);
+  if (R.galat) return h + kosong('s40', 'Belum bisa dimuat: ' + esc(R.galat) + `<br><button class="sbtn pri" style="margin-top:10px" onclick="MJ.ide=null;render()">Coba lagi</button>`);
   if (R.tolak) return h + kosong('s22', esc(R.pesan));
   const lnk = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--acct);font-size:13px">${t}</a>` : '';
   if (t2 === 'konten') {
@@ -1694,7 +1701,7 @@ function vRiwayat() {
     <button class="${RW.umi ? 'on' : ''}" onclick="saringRw('umi',${!RW.umi})">Dari Umi Syifa</button></div>`;
   if (!R) { setTimeout(() => muatRiwayat(false), 0); return h + kosong('s11', 'Memuat riwayat…'); }
   if (!R.ok) return h + kosong('s22', esc(R.pesan || 'Riwayat belum bisa dimuat'));
-  if (!RW.list.length) return h + kosong('s21', RW.q || RW.bulan || RW.status || RW.umi || RW.jenis ? 'Tidak ada yang cocok dengan pencarian ini.' : 'Belum ada riwayat.');
+  if (!RW.list.length) return h + kosong(RW.q || RW.bulan || RW.status || RW.umi || RW.jenis ? 's44' : 's21', RW.q || RW.bulan || RW.status || RW.umi || RW.jenis ? 'Tidak ada yang cocok dengan pencarian ini.' : 'Belum ada riwayat.');
   let bulan = null;
   RW.list.forEach((x, i) => { if (x.bulan !== bulan) { bulan = x.bulan; h += `<div class="sh" style="margin-top:14px"><h3 style="font-size:13px;letter-spacing:.06em;color:var(--mut)">${esc(namaBulanRw(bulan).toUpperCase())}</h3></div>`; } h += kartuRw(x, i); });
   h += `<small style="display:block;color:var(--mut);margin:8px 2px">${RW.list.length} dari ${R.total} ditampilkan${R.semua ? ' · kamu melihat semua tim' : ' · hanya yang menyangkut kamu'}</small>`;
@@ -1712,7 +1719,7 @@ function detailRw(i) {
     if (d.link) h += `<a class="sbtn" href="${esc(d.link)}" target="_blank" rel="noopener">🔗 Buka di Drive</a>`;
     h += `<div class="sh" style="margin-top:14px"><h3>Urutan kejadian</h3></div><div class="card">${(d.kejadian || []).map(k => `<div class="lc"><div class="x"><b style="font-weight:500">${esc(k.teks)}</b>${k.waktu ? `<small>${esc(k.waktu)}</small>` : ''}${k.link ? `<small><a href="${esc(k.link)}" target="_blank" rel="noopener">🔗 Lihat hasil</a></small>` : ''}</div></div>`).join('') || '<small>Belum ada kejadian tercatat.</small>'}</div>`;
     buka(h + `<button class="big alt" onclick="tutup()">Tutup</button>`);
-  }, e => buka(`<h2>Riwayat</h2>` + kosong('s22', '⚠️ ' + esc(e.message)) + `<button class="big alt" onclick="tutup()">Tutup</button>`));
+  }, e => buka(`<h2>Riwayat</h2>` + kosong('s40', '⚠️ ' + esc(e.message)) + `<button class="big alt" onclick="tutup()">Tutup</button>`));
 }
 
 // =========================== PRODUK & SAMPEL ===========================
@@ -1730,7 +1737,7 @@ function vProduk() {
   h += `<input class="cari" id="cariP" placeholder="🔍 Cari nama, kategori, warna, style…" value="${esc(PRODQ)}" oninput="PRODQ=this.value;const p=this.selectionStart;render();const c=$('cariP');c.focus();c.setSelectionRange(p,p)">`;
   const q = PRODQ.trim().toLowerCase();
   const a = PROD.map((p, i) => Object.assign({ i }, p)).filter(p => (PRODF === 'Aktif' ? p.status !== 'Arsip' : p.status === PRODF) && (!q || [p.nama, p.kategori, p.warna, p.catatan].concat((p.style || []).map(s => s.nama + ' ' + s.warna)).join(' ').toLowerCase().includes(q)));
-  if (!a.length) return h + kosong('s21', PROD.length ? 'Tidak ada produk yang cocok.' : 'Belum ada produk. Ketuk + untuk menambah produk atau sampel.');
+  if (!a.length) return h + kosong(PROD.length ? 's44' : 's21', PROD.length ? 'Tidak ada produk yang cocok.' : 'Belum ada produk. Ketuk + untuk menambah produk atau sampel.');
   return h + `<div class="prg">${a.map(p => { const st = ST_PROD[p.status] || ST_PROD.Sampel, f = p.coverId || p.fotoId.find(Boolean);
     return `<button class="prk" onclick="bukaProduk(${p.i})"><div class="pim">${f ? `<img src="${esc(thumb(f))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span style="color:var(--acct);opacity:.55">${ic('dress', 46)}</span>`}</div><div class="pt"><b>${esc(p.nama)}</b>
       <small><span class="chip ${st[1]}">${st[0]} ${esc(p.status)}</span></small>${p.kategori ? `<small>${esc(p.kategori)}</small>` : ''}${p.style ? `<small>${p.style.length} style</small>` : ''}${p.ps ? `<small>📸 ${tglP(p.ps)}</small>` : ''}${p.launch ? `<small>🚀 ${tglP(p.launch)}</small>` : ''}</div></button>`; }).join('')}</div>`;
@@ -2493,7 +2500,7 @@ function kartuModel(x) {
 function vLokasi() {
   let h = kembali + judul('📍 Bank Photoshoot', 'Venue, model &amp; kandidat lokasi per photoshoot', `<button class="round" onclick="BPS=null;LOK=null;render()" aria-label="Muat ulang">${ic('muatUlang', 22)}</button>`);
   if (!BPS) { muatBank(); if (!LOK) muatLokasi(); return h + `<div class="card empty">Memuat bank photoshoot…</div>`; }
-  if (!BPS.aktif) return h + kosong('s21', BPS.galat ? 'Belum bisa dimuat: ' + esc(BPS.galat) : 'Bank Photoshoot belum aktif.');
+  if (!BPS.aktif) return h + kosong(BPS.galat ? 's40' : 's21', BPS.galat ? 'Belum bisa dimuat: ' + esc(BPS.galat) : 'Bank Photoshoot belum aktif.');
   if (!LOK) muatLokasi();
   if (!BPS.tab) BPS_SEG = 'kandidat';
   const nk = LOK && LOK.list ? LOK.list.filter(x => x.status === 'Kandidat').length : 0;
@@ -2506,7 +2513,7 @@ function vLokasi() {
   if (jenis.length > 1) h += `<div class="chips" data-gulir="bpsjenis" style="margin-bottom:10px"><button class="${BPS_JENIS ? '' : 'on'}" onclick="BPS_JENIS='';render()">Semua jenis</button>${jenis.map(([v, n]) => `<button class="${BPS_JENIS === v ? 'on' : ''}" data-v="${esc(v)}" onclick="BPS_JENIS=this.dataset.v;render()">${esc(v)} ${n}</button>`).join('')}</div>`;
   if (BPS_SEG === 'model' && !BPS.leader) h += `<div class="info" style="margin:0 0 10px">Kontak, alamat, dan tarif model hanya terlihat oleh Leader, GM, dan Owner.</div>`;
   const tampil = list.filter(cocokBank), batas = 60;
-  h += tampil.length ? tampil.slice(0, BPS_BATAS || batas).map(BPS_SEG === 'model' ? kartuModel : kartuVenue).join('') : kosong('s21', list.length ? 'Tidak ada yang cocok.' : BPS_SEG === 'model' ? 'Belum ada data model.' : 'Belum ada venue. Ketuk Tambah venue.');
+  h += tampil.length ? tampil.slice(0, BPS_BATAS || batas).map(BPS_SEG === 'model' ? kartuModel : kartuVenue).join('') : kosong(list.length ? 's44' : 's21', list.length ? 'Tidak ada yang cocok.' : BPS_SEG === 'model' ? 'Belum ada data model.' : 'Belum ada venue. Ketuk Tambah venue.');
   if (tampil.length > (BPS_BATAS || batas)) h += `<button class="big alt" onclick="BPS_BATAS=(BPS_BATAS||${batas})+${batas};render()">Tampilkan lagi (${tampil.length - (BPS_BATAS || batas)} lagi)</button>`;
   if (BPS_SEG === 'venue') h += `<button class="big" style="margin-top:10px" onclick="formBank('venue',-1)">＋ Tambah venue</button>`;
   else if (BPS.bolehUbahModel) h += `<button class="big" style="margin-top:10px" onclick="formBank('model',-1)">＋ Tambah model</button>`;
@@ -2561,7 +2568,7 @@ function statusLokasi(i, st) { const x = LOK.list[i], ps = st === 'Terpilih' ? (
 function isiKandidatLokasi() {   // Paket 4: isi lama layar Ide lokasi, kini segmen Kandidat di Bank Photoshoot (perilaku sama)
   let h = '';
   if (!LOK) { muatLokasi(); return h + `<div class="card empty">Memuat ide lokasi…</div>`; }
-  if (!LOK.aktif) return h + kosong('s21', LOK.galat ? 'Belum bisa dimuat: ' + LOK.galat : 'Ide lokasi belum aktif.');
+  if (!LOK.aktif) return h + kosong(LOK.galat ? 's40' : 's21', LOK.galat ? 'Belum bisa dimuat: ' + LOK.galat : 'Ide lokasi belum aktif.');
   if (!LOK.tab) return h + kosong('s21', 'Tab IDE LOKASI belum dibuat. Minta admin menjalankan menu 📍 Siapkan tab IDE LOKASI.');
   h += `<div class="card"><b>Usulkan lokasi</b><label style="display:block;margin-top:8px">Nama lokasi</label><input style="display:block;width:100%;box-sizing:border-box" id="lk1" maxlength="120" placeholder="mis. Kebun teh Puncak"><label style="display:block;margin-top:8px">Link maps (opsional)</label><input style="display:block;width:100%;box-sizing:border-box" id="lk2" inputmode="url" placeholder="https:\/\/maps.app.goo.gl/…"><label style="display:block;margin-top:8px">Catatan (opsional)</label><input style="display:block;width:100%;box-sizing:border-box" id="lk3" maxlength="300" placeholder="cahaya pagi, izin pengelola…"><button class="big" style="margin-top:10px" onclick="tambahLokasi(this)">📍 Simpan usulan</button></div>`;
   const ikon = { Kandidat: '💡', Terpilih: '⭐', 'Tidak dipakai': '🚫' };
@@ -2579,7 +2586,7 @@ function kirimFreelance(b) {
 function vFreelance() {
   let h = kembali + judul('🧾 Rekap bulan ini', 'Rekap kerja freelance · dikirim ke Umi Syifa');
   if (!RFL) { muatFreelance(); return h + `<div class="card empty">Memuat rekap…</div>`; }
-  if (!RFL.aktif) return h + kosong('s21', RFL.galat ? 'Rekap belum bisa dimuat: ' + RFL.galat : 'Rekap freelance belum aktif untuk akunmu.');
+  if (!RFL.aktif) return h + kosong(RFL.galat ? 's40' : 's21', RFL.galat ? 'Rekap belum bisa dimuat: ' + RFL.galat : 'Rekap freelance belum aktif untuk akunmu.');
   const st = { Draf: '📝 Belum dikirim', Terkirim: '📤 Terkirim · menunggu Syifa', 'Perlu revisi': '✏️ Perlu revisi', Final: '✅ Final · PDF dikirim ke emailmu' }[RFL.status] || RFL.status;
   h += `<div class="card"><b>Bulan ${esc(RFL.bulan)}</b><small style="display:block;margin-top:4px">${esc(st)}</small><small style="display:block">${RFL.laporan.length} hari lapor${RFL.tanpaLink.length ? ' · ⚠️ ' + RFL.tanpaLink.length + ' tanpa link: ' + esc(RFL.tanpaLink.join(', ')) : ''}</small>`
     + (RFL.catatan ? `<div class="info" style="margin-top:8px">✏️ ${esc(RFL.catatan)}</div>` : '')
@@ -2673,14 +2680,14 @@ function muatPrab(form, lalu) { gsr('apiPengajuanRab', [TOKEN, form ? { form: tr
 function vPrab() {
   let h = kembali + judul('🧾 Pengajuan RAB', 'Rencana anggaran kegiatan &amp; operasional', `<button class="round" onclick="PRAB=null;render()" aria-label="Muat ulang">${ic('muatUlang', 22)}</button>`);
   if (!PRAB) { muatPrab(); return h + `<div class="card empty">Memuat pengajuan…</div>`; }
-  if (!PRAB.aktif) return h + kosong('s21', PRAB.galat ? 'Belum bisa dimuat: ' + esc(PRAB.galat) : 'Pengajuan RAB belum aktif.');
+  if (!PRAB.aktif) return h + kosong(PRAB.galat ? 's40' : 's21', PRAB.galat ? 'Belum bisa dimuat: ' + esc(PRAB.galat) : 'Pengajuan RAB belum aktif.');
   if (!PRAB.tab) return h + `<div class="info">Tab PENGAJUAN RAB belum dibuat. Minta admin menjalankan menu ✨ Arabelle → 🧾 Siapkan Pengajuan RAB.</div>`;
   if (!LIHAT) h += `<button class="big" style="margin-bottom:12px" onclick="formPrab()">＋ Buat RAB</button>`;
   const list = PRAB.list || [], st = [...new Set(list.map(x => x.statusTampil))];
   if (st.length > 1) h += `<div class="chips" style="margin-bottom:10px"><button class="${PRAB_ST ? '' : 'on'}" onclick="PRAB_ST='';render()">Semua ${list.length}</button>${Object.keys(ST_PRAB).filter(s => st.includes(s)).map(s => `<button class="${PRAB_ST === s ? 'on' : ''}" onclick="PRAB_ST='${s}';render()">${s} ${list.filter(x => x.statusTampil === s).length}</button>`).join('')}</div>`;
   const tampil = list.filter(x => !PRAB_ST || x.statusTampil === PRAB_ST);
   h += tampil.length ? tampil.map(x => `<button class="card" style="display:block;width:100%;text-align:left" onclick="detailPrab('${esc(x.id)}')"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>${esc(x.kegiatan || '-')}</b><span class="chip ${ST_PRAB[x.statusTampil] || ''}">${esc(x.statusTampil)}</span></div>
-    <small style="display:block;color:var(--mut)">${esc(x.jenis)} · ${esc(x.pengaju)} · ${esc(x.dibuat)} · ${x.n} item</small><b style="display:block;margin-top:6px">${rp(x.total)}</b></button>`).join('') : kosong('s21', list.length ? 'Tidak ada yang cocok.' : 'Belum ada pengajuan. Ketuk Buat RAB.');
+    <small style="display:block;color:var(--mut)">${esc(x.jenis)} · ${esc(x.pengaju)} · ${esc(x.dibuat)} · ${x.n} item</small><b style="display:block;margin-top:6px">${rp(x.total)}</b></button>`).join('') : kosong(list.length ? 's44' : 's21', list.length ? 'Tidak ada yang cocok.' : 'Belum ada pengajuan. Ketuk Buat RAB.');
   h += `<small style="display:block;color:var(--mut);margin:10px 2px">${PRAB.hak && PRAB.hak.semua ? 'Kamu melihat semua pengajuan.' : 'Kamu melihat pengajuanmu sendiri.'} Pencairan dan pengeluaran memakai fitur RAB yang sudah ada. Data RAB tidak terhubung ke SIARA.</small>`;
   return h;
 }
@@ -2807,7 +2814,7 @@ function vBankIde() {
   h += `<input class="cari" id="cariide" placeholder="🔍 Cari ide, link, produk…" value="${esc(IDEB_Q)}" oninput="IDEB_Q=this.value;const p=this.selectionStart;render();const c=$('cariide');c.focus();c.setSelectionRange(p,p)">`;
   if (orang.length > 1) h += `<div class="chips" data-gulir="idorang" style="margin-bottom:8px"><button class="${IDEB_ORANG ? '' : 'on'}" onclick="IDEB_ORANG='';render()">Semua</button>${orang.map(o => `<button class="${IDEB_ORANG === o ? 'on' : ''}" data-o="${esc(o)}" onclick="IDEB_ORANG=this.dataset.o;render()">${esc(o)}</button>`).join('')}</div>`;
   const aktif = IDEB.filter(x => !x.dipakai && cocok(x)), pakai = IDEB.filter(x => x.dipakai && cocok(x));
-  h += aktif.length ? aktif.map(kartuIde).join('') : kosong('s21', IDEB.length ? 'Tidak ada ide yang cocok.' : 'Belum ada ide. Ketuk + untuk menulis ide pertama.');
+  h += aktif.length ? aktif.map(kartuIde).join('') : kosong(IDEB.length ? 's44' : 's21', IDEB.length ? 'Tidak ada ide yang cocok.' : 'Belum ada ide. Ketuk + untuk menulis ide pertama.');
   if (pakai.length) h += lipat('idpakai', 'Sudah dipakai', pakai.length, '', pakai.map(kartuIde).join(''), '');
   return h;
 }
@@ -3649,7 +3656,7 @@ function notifNantiSampai() { try { return Number(localStorage.getItem('tkbNotif
 function notifSet(st, pesan, bar) {
   NOTIF.st = st; NOTIF.pesan = pesan || '';
   if (bar && Date.now() > notifNantiSampai() && ['tanya', 'ios'].includes(st)) {
-    $('notifimg').src = STK.s13; $('notifbtn').style.display = st === 'tanya' ? '' : 'none';
+    $('notifimg').src = STK.s41; $('notifbtn').style.display = st === 'tanya' ? '' : 'none';
     $('notift1').textContent = st === 'ios' ? 'Mau notifikasi pop-up? 🔔' : 'Nyalakan notifikasi 🔔';
     $('notift2').textContent = st === 'ios' ? 'Buka lewat Safari → Bagikan → Tambahkan ke Layar Utama, lalu buka dari ikonnya.' : 'Diingatkan perintah baru, balasan, & 1 jam sebelum posting/agenda.';
     $('notifbar').classList.add('show');
