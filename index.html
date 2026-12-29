@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="39">
-<script>window.__UIVERSI = 39;</script>
+<meta name="tkb-tampilan" content="40">
+<script>window.__UIVERSI = 40;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -3520,8 +3520,9 @@ function rvAdaDraf() { const t = $('rvc'); return !!((t && t.value.trim() && $('
 function bukaReview(i) {
   const x = rvList()[i]; if (!x) return; const st = ST_RV[x.status] || ST_RV.Menunggu, J = JL_RV[jlRv(x)], bolehUp = !x.seri && !x.arsip && x.status === 'Revisi' && (x.oleh === D.nama || D.nama === 'Firda' || D.pimpinan);
   bukaReview.i = i;
+  const vid = !x.seri && jlRv(x) === 'video' && x.akses !== false ? idDriveK(x.link) : '';   // 5.46: video satu link juga diputar di lembar ini
   buka(`<h2>${esc(x.produk || 'Foto')}${x.warna ? ' · ' + esc(x.warna) : ''}</h2><div class="acts" style="margin-top:0"><span class="chip ${st[1]}">${st[0]} ${esc(x.status)}</span><span class="chip">${J[1]}</span>${x.jenis ? `<span class="chip">${esc(x.jenis)}</span>` : ''}${x.revisi ? `<span class="chip">revisi ke-${x.revisi}</span>` : ''}</div>
-    ${x.seri ? gridFotoRv(x) : satuGbr(x) ? `<button class="rvdet" id="rvdb" onclick="bukaPenampil(${i})" aria-label="Lihat foto layar penuh"><img id="rvdi" alt="Foto ${esc(x.produk)}" referrerpolicy="no-referrer"></button>` : `<div class="rvdet" style="cursor:default">${ikonRv(x)}</div>`}
+    ${x.seri ? gridFotoRv(x) : satuGbr(x) ? `<button class="rvdet" id="rvdb" onclick="bukaPenampil(${i})" aria-label="Lihat foto layar penuh"><img id="rvdi" alt="Foto ${esc(x.produk)}" referrerpolicy="no-referrer"></button>` : vid ? `<div class="rvtgk"><iframe src="https:\/\/drive.google.com/file/d/${encodeURIComponent(vid)}/preview" title="${esc(x.produk || 'Video')}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>` : `<div class="rvdet" style="cursor:default">${ikonRv(x)}</div>`}
     <div class="rvlk">${satuGbr(x) ? `<button class="sbtn" onclick="bukaPenampil(${i})">${ic('search', 14)} Perbesar</button>` : ''}${x.link ? `<a class="sbtn" href="${esc(x.link)}" target="_blank" rel="noopener">${ic('link', 14)} Buka asli di Drive</a>` : ''}</div>
     <div class="card">${x.ps ? `<small style="display:block">📸 ${esc(x.ps)}</small>` : ''}<small style="display:block">📤 ${esc(x.oleh)} · ${esc(x.waktu)}</small>
       ${x.reviewer ? `<small style="display:block">${x.status === 'Disetujui' ? '✅' : '✏️'} ${esc(x.reviewer === 'Syifa' ? 'Umi Syifa' : x.reviewer)} · ${esc(x.waktuReview)}</small>` : ''}
