@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="47">
+<meta name="tkb-tampilan" content="48">
 <script>window.__UIVERSI = 46;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
@@ -3685,27 +3685,25 @@ function notifSebabHP(m) {
 }
 function notifLapor(e) { if (notifJaringan(e)) return; const m = String((e && e.message) || e), s = notifSebabHP(m);
   laporError('Notif: ' + (s ? '[' + s + '] ' : '') + m, s ? 'notifikasi (info)' : 'notifikasi'); }
-// 5.52: "aktif" hanya kalau HP benar-benar berlangganan (ada token push), bukan sekadar sudah diberi izin.
+// 5.53: tiap langkah tampil di kartu Akun dan diberi batas waktu, jadi tidak ada lagi yang diam tanpa kabar.
+const notifBatas = (janji, ms, nama) => Promise.race([Promise.resolve(janji), new Promise((_, tolak) => setTimeout(() => tolak(new Error(nama + ' tidak selesai dalam ' + ms / 1000 + ' detik')), ms))]);
 async function notifLangganan(OS) {
-  const S = OS.User.PushSubscription, ada = () => !!(S.token && S.optedIn);
-  let galat = '';
+  const S = OS.User.PushSubscription, ada = () => !!(S.token && S.optedIn), galat = [];
+  const langkah = async (teks, nama, f, ms) => { notifSet('muat', teks); try { await notifBatas(f(), ms, nama); } catch (e) { galat.push(nama + ': ' + ((e && e.name && e.name !== 'Error' ? e.name + ' ' : '') + ((e && e.message) || e))); } };
   const tunggu = async n => { for (let i = 0; i < n && !ada(); i++) await new Promise(t => setTimeout(t, 500)); };
+  await langkah('Langkah 1/3: menyambungkan akun…', 'login', () => OS.login(NOTIF.id), 8000);
   if (!ada()) {
-    // 5.53: pekerja notifikasi dipasang sendiri (di sebagian HP SDK tidak memasangnya), supaya alasan gagalnya juga terlihat
-    try {
-      const base = location.pathname.replace(/[^/]*$/, '');
-      await navigator.serviceWorker.register(base + 'OneSignalSDKWorker.js?appId=' + encodeURIComponent(NOTIF.appId || '') + '&sdkVersion=160902', { scope: base });
-    } catch (e) { galat = 'pasang pekerja: ' + ((e && e.name) || '') + ' ' + ((e && e.message) || e); }
-    try { await notifUlang(() => S.optIn()); } catch (e) { galat += ' · optIn: ' + ((e && e.message) || e); }
-    await tunggu(12);
-    // SDK merasa sudah berlangganan padahal tanpa token: lepas lalu daftar ulang
-    if (!ada()) { try { await S.optOut(); await S.optIn(); } catch (e) { galat += ' · ulang: ' + ((e && e.message) || e); } await tunggu(20); }
+    const base = location.pathname.replace(/[^/]*$/, '');
+    await langkah('Langkah 2/3: memasang pekerja notifikasi…', 'pasang pekerja', () => navigator.serviceWorker.register(base + 'OneSignalSDKWorker.js?appId=' + encodeURIComponent(NOTIF.appId || '') + '&sdkVersion=160902', { scope: base }), 12000);
+    await langkah('Langkah 3/3: mendaftarkan HP…', 'daftar', () => S.optIn(), 12000);
+    await tunggu(10);
+    if (!ada()) { await langkah('Langkah 3/3: mendaftar ulang…', 'daftar ulang', async () => { await S.optOut(); await S.optIn(); }, 12000); await tunggu(16); }
   }
   if (ada()) { notifSet('on', 'Notifikasi aktif di HP ini ✓'); return true; }
   let sw = '';
-  try { sw = (await navigator.serviceWorker.getRegistrations()).map(r => { const w = r.active || r.waiting || r.installing; return new URL(r.scope).pathname + ' ' + (w ? w.state + ' ' + w.scriptURL.split('/').pop().split('?')[0] : 'kosong'); }).join(', '); } catch (e) { sw = 'tidak terbaca: ' + ((e && e.message) || e); }
-  const rinci = 'token ' + (S.token ? 'ada' : 'kosong') + ' · optedIn ' + !!S.optedIn + ' · pekerja: ' + (sw || 'tidak ada') + (galat ? ' · ' + galat : '');
-  notifSet('gagal', 'Izin sudah diberikan, tapi HP ini belum berlangganan notifikasi. Rincian: ' + rinci);
+  try { sw = (await notifBatas(navigator.serviceWorker.getRegistrations(), 5000, 'baca pekerja')).map(r => { const w = r.active || r.waiting || r.installing; return new URL(r.scope).pathname + ' ' + (w ? w.state + ' ' + w.scriptURL.split('/').pop().split('?')[0] : 'kosong'); }).join(', '); } catch (e) { sw = 'tidak terbaca: ' + ((e && e.message) || e); }
+  const rinci = 'token ' + (S.token ? 'ada' : 'kosong') + ' · optedIn ' + !!S.optedIn + ' · pekerja: ' + (sw || 'tidak ada') + (galat.length ? ' · ' + galat.join(' · ') : '');
+  notifSet('gagal', 'Belum berlangganan. Rincian: ' + rinci);
   laporError('Notif: belum berlangganan · ' + rinci, 'notifikasi');
   return false;
 }
@@ -3730,7 +3728,7 @@ function notifSiapkan() {
         await notifUlang(() => OS.init({ appId: info.appId, serviceWorkerPath: base.slice(1) + 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: base } }));
         NOTIF.os = OS; NOTIF.id = info.id; NOTIF.appId = info.appId;
         if (!OS.Notifications.isPushSupported()) return notifSet('tidak', 'HP/browser ini belum mendukung notifikasi web.');
-        if (OS.Notifications.permission) { await notifUlang(() => OS.login(info.id)); return notifLangganan(OS); }
+        if (OS.Notifications.permission) return notifLangganan(OS);
         if (Notification.permission === 'denied') return notifSet('tolak', 'Notifikasi pernah ditolak. Nyalakan lewat Pengaturan HP → Notifikasi → ThinKerBelle (iPhone) atau Info aplikasi → Notifikasi (Android).');
         notifSet('tanya', 'Notifikasi belum dinyalakan di HP ini.', true);
       } catch (e) { notifSet('gagal', notifJaringan(e) ? 'Sinyal sedang putus, notifikasi disiapkan lagi saat app dibuka ulang.' : 'Notifikasi belum bisa disiapkan: ' + ((e && e.message) || e)); notifLapor(e); }
@@ -3739,14 +3737,14 @@ function notifSiapkan() {
   }, 0);
 }
 async function notifNyalakan() {
-  const OS = NOTIF.os; if (!OS) { if (NOTIF.st === 'ios' || NOTIF.st === 'na') hasil(NOTIF.pesan, 'sapa'); return; }
-  $('notifbtn').disabled = true;
+  const OS = NOTIF.os; if (!OS) { hasil(NOTIF.pesan || 'Notifikasi belum siap. Tutup app, lalu buka lagi.', 'sapa'); return; }
+  $('notifbar').classList.remove('show');
   try {
-    await OS.Notifications.requestPermission();
-    if (OS.Notifications.permission) { await notifUlang(() => OS.login(NOTIF.id)); $('notifbar').classList.remove('show'); if (await notifLangganan(OS)) react('selesai', 'Notifikasi HP aktif 🔔'); else react('gagal', 'Belum berlangganan, lihat tab Akun'); }
-    else { notifSet('tolak', 'Izin notifikasi belum diberikan. Nyalakan lewat pengaturan HP/browser.'); react('gagal', 'Izin notifikasi belum diberikan'); }
-  } catch (e) { react('gagal', notifJaringan(e) ? '📶 Sinyal putus, coba lagi sebentar' : 'Notifikasi belum bisa dinyalakan di HP ini'); notifLapor(e); }
-  finally { $('notifbtn').disabled = false; }
+    notifSet('muat', 'Meminta izin notifikasi…');
+    if (!OS.Notifications.permission) await notifBatas(OS.Notifications.requestPermission(), 30000, 'minta izin');
+    if (!OS.Notifications.permission) { notifSet('tolak', 'Izin notifikasi belum diberikan. Nyalakan lewat pengaturan HP/browser.'); react('gagal', 'Izin notifikasi belum diberikan'); return; }
+    if (await notifLangganan(OS)) react('selesai', 'Notifikasi HP aktif 🔔'); else react('gagal', 'Belum berlangganan, lihat tab Akun');
+  } catch (e) { const m = (e && e.message) || e; notifSet('gagal', 'Notifikasi belum bisa dinyalakan: ' + m); react('gagal', 'Notifikasi belum bisa dinyalakan di HP ini'); notifLapor(e); }
 }
 function kartuNotif() {
   const on = NOTIF.st === 'on', bisa = NOTIF.st === 'tanya' || (NOTIF.st === 'gagal' && !!NOTIF.os);
