@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="46">
+<meta name="tkb-tampilan" content="47">
 <script>window.__UIVERSI = 46;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
@@ -3689,8 +3689,18 @@ function notifLapor(e) { if (notifJaringan(e)) return; const m = String((e && e.
 async function notifLangganan(OS) {
   const S = OS.User.PushSubscription, ada = () => !!(S.token && S.optedIn);
   let galat = '';
-  try { if (!ada()) await notifUlang(() => S.optIn()); } catch (e) { galat = String((e && e.message) || e); }
-  for (let i = 0; i < 20 && !ada(); i++) await new Promise(t => setTimeout(t, 500));
+  const tunggu = async n => { for (let i = 0; i < n && !ada(); i++) await new Promise(t => setTimeout(t, 500)); };
+  if (!ada()) {
+    // 5.53: pekerja notifikasi dipasang sendiri (di sebagian HP SDK tidak memasangnya), supaya alasan gagalnya juga terlihat
+    try {
+      const base = location.pathname.replace(/[^/]*$/, '');
+      await navigator.serviceWorker.register(base + 'OneSignalSDKWorker.js?appId=' + encodeURIComponent(NOTIF.appId || '') + '&sdkVersion=160902', { scope: base });
+    } catch (e) { galat = 'pasang pekerja: ' + ((e && e.name) || '') + ' ' + ((e && e.message) || e); }
+    try { await notifUlang(() => S.optIn()); } catch (e) { galat += ' · optIn: ' + ((e && e.message) || e); }
+    await tunggu(12);
+    // SDK merasa sudah berlangganan padahal tanpa token: lepas lalu daftar ulang
+    if (!ada()) { try { await S.optOut(); await S.optIn(); } catch (e) { galat += ' · ulang: ' + ((e && e.message) || e); } await tunggu(20); }
+  }
   if (ada()) { notifSet('on', 'Notifikasi aktif di HP ini ✓'); return true; }
   let sw = '';
   try { sw = (await navigator.serviceWorker.getRegistrations()).map(r => { const w = r.active || r.waiting || r.installing; return new URL(r.scope).pathname + ' ' + (w ? w.state + ' ' + w.scriptURL.split('/').pop().split('?')[0] : 'kosong'); }).join(', '); } catch (e) { sw = 'tidak terbaca: ' + ((e && e.message) || e); }
@@ -3718,7 +3728,7 @@ function notifSiapkan() {
     window.OneSignalDeferred.push(async OS => {
       try {
         await notifUlang(() => OS.init({ appId: info.appId, serviceWorkerPath: base.slice(1) + 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: base } }));
-        NOTIF.os = OS; NOTIF.id = info.id;
+        NOTIF.os = OS; NOTIF.id = info.id; NOTIF.appId = info.appId;
         if (!OS.Notifications.isPushSupported()) return notifSet('tidak', 'HP/browser ini belum mendukung notifikasi web.');
         if (OS.Notifications.permission) { await notifUlang(() => OS.login(info.id)); return notifLangganan(OS); }
         if (Notification.permission === 'denied') return notifSet('tolak', 'Notifikasi pernah ditolak. Nyalakan lewat Pengaturan HP → Notifikasi → ThinKerBelle (iPhone) atau Info aplikasi → Notifikasi (Android).');
