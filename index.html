@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="52">
+<meta name="tkb-tampilan" content="54">
 <script>window.__UIVERSI = 46;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
@@ -2561,11 +2561,11 @@ const hargaPendek = x => { const s = String(x.harga || '').split('\n')[0].trim()
 const linkTeks = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">buka file</a>`);
 function ubinVenue(x) {
   const i = BPS.venue.indexOf(x), f = (x.foto || [])[0], h = hargaPendek(x);
-  return `<div class="card" onclick="lihatVenue(${i})" style="padding:0;overflow:hidden;cursor:pointer">
-    <div style="position:relative;aspect-ratio:16/9;background:var(--chip)">${f ? imgBank(f, 800) : `<span style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--mut);font-size:13px">📷 Belum ada foto</span>`}
+  return `<div class="card" onclick="lihatVenue(${i})" style="padding:0;margin:0;overflow:hidden;cursor:pointer;min-width:0">
+    <div style="position:relative;aspect-ratio:4/3;background:var(--chip)">${f ? imgBank(f, 500) : `<span style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--mut);font-size:13px">📷 Belum ada foto</span>`}
       ${x.status !== 'Belum' ? `<span style="position:absolute;left:10px;top:10px;background:rgba(255,255,255,.93);color:#4A1D33;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700">${esc(x.status)}</span>` : ''}</div>
-    <div style="padding:12px 14px 14px"><b style="display:block;font-size:16px;line-height:1.3">${esc(x.nama)}</b>
-      <small style="display:block;margin-top:4px;color:var(--mut)">${esc([x.jenis, x.kota].filter(Boolean).join(' · ') || '-')}</small>
+    <div style="padding:8px 10px 10px"><b style="display:block;font-size:14px;line-height:1.3;overflow-wrap:anywhere">${esc(x.nama)}</b>
+      <small style="display:block;margin-top:2px;color:var(--mut)">${esc([x.jenis, x.kota].filter(Boolean).join(' · ') || '-')}</small>
       <small style="display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h || 'Harga belum diisi')}</small></div></div>`;
 }
 function lihatVenue(i) { const x = BPS.venue[i]; if (x) buka(`${kartuVenue(x)}<button class="big alt" onclick="tutup()">Tutup</button>`); }
@@ -2580,15 +2580,15 @@ function vLokasi() {
   if (BPS_SEG === 'kandidat') return h + (BPS.tab ? '' : `<div class="info">Tab BANK VENUE belum dibuat. Minta admin menjalankan menu 📍 Bank Photoshoot → Siapkan tab.</div>`) + isiKandidatLokasi();
   const list = BPS_SEG === 'model' ? BPS.model : BPS.venue;
   h += `<input class="cari" id="caribps" placeholder="🔍 Cari nama, kota, atau catatan" value="${esc(BPS_Q)}" oninput="BPS_Q=this.value;const p=this.selectionStart;render();const c=$('caribps');c.focus();c.setSelectionRange(p,p)">`;
+  if (BPS_SEG === 'venue') h += `<button class="big" style="margin:0 0 10px" onclick="formBank('venue',-1)">＋ Tambah venue</button>`;
+  else if (BPS.bolehUbahModel) h += `<button class="big" style="margin:0 0 10px" onclick="formBank('model',-1)">＋ Tambah model</button>`;
   const kota = hitungBank(list, 'kota'), jenis = hitungBank(list, 'jenis');
   if (kota.length > 1) h += `<div class="chips" data-gulir="bpskota" style="margin-bottom:8px"><button class="${BPS_KOTA ? '' : 'on'}" onclick="BPS_KOTA='';render()">Semua</button>${kota.map(([v, n]) => `<button class="${BPS_KOTA === v ? 'on' : ''}" data-v="${esc(v)}" onclick="BPS_KOTA=this.dataset.v;render()">${esc(v)} ${n}</button>`).join('')}</div>`;
   if (jenis.length > 1) h += `<div class="chips" data-gulir="bpsjenis" style="margin-bottom:10px"><button class="${BPS_JENIS ? '' : 'on'}" onclick="BPS_JENIS='';render()">Semua jenis</button>${jenis.map(([v, n]) => `<button class="${BPS_JENIS === v ? 'on' : ''}" data-v="${esc(v)}" onclick="BPS_JENIS=this.dataset.v;render()">${esc(v)} ${n}</button>`).join('')}</div>`;
   if (BPS_SEG === 'model' && !BPS.leader) h += `<div class="info" style="margin:0 0 10px">Kontak, alamat, dan tarif model hanya terlihat oleh Leader, GM, dan Owner.</div>`;
   const tampil = list.filter(cocokBank), batas = 60;
-  h += tampil.length ? (BPS_SEG === 'model' ? `<div class="card" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:14px 6px;text-align:center">${tampil.slice(0, BPS_BATAS || batas).map(bulatModel).join('')}</div>` : tampil.slice(0, BPS_BATAS || batas).map(ubinVenue).join('')) : kosong(list.length ? 's44' : 's21', list.length ? 'Tidak ada yang cocok.' : BPS_SEG === 'model' ? 'Belum ada data model.' : 'Belum ada venue. Ketuk Tambah venue.');
+  h += tampil.length ? (BPS_SEG === 'model' ? `<div class="card" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:14px 6px;text-align:center">${tampil.slice(0, BPS_BATAS || batas).map(bulatModel).join('')}</div>` : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:12px">${tampil.slice(0, BPS_BATAS || batas).map(ubinVenue).join('')}</div>`) : kosong(list.length ? 's44' : 's21', list.length ? 'Tidak ada yang cocok.' : BPS_SEG === 'model' ? 'Belum ada data model.' : 'Belum ada venue. Ketuk Tambah venue.');
   if (tampil.length > (BPS_BATAS || batas)) h += `<button class="big alt" onclick="BPS_BATAS=(BPS_BATAS||${batas})+${batas};render()">Tampilkan lagi (${tampil.length - (BPS_BATAS || batas)} lagi)</button>`;
-  if (BPS_SEG === 'venue') h += `<button class="big" style="margin-top:10px" onclick="formBank('venue',-1)">＋ Tambah venue</button>`;
-  else if (BPS.bolehUbahModel) h += `<button class="big" style="margin-top:10px" onclick="formBank('model',-1)">＋ Tambah model</button>`;
   return h;
 }
 let BPS_BATAS = 0;
