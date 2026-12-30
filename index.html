@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="54">
+<meta name="tkb-tampilan" content="55">
 <script>window.__UIVERSI = 46;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
@@ -2511,10 +2511,26 @@ function tapAbsen(t) {
 }
 // ---------- 📍 Ide lokasi (App 5.17, IDE_LOKASI_AKTIF; tab IDE LOKASI, dibaca juga Syifa Studio) ----------
 let LOK = null;
-function muatLokasi(paksa) { if (LOK && !paksa) return; gsr('apiIdeLokasi', [TOKEN], d => { LOK = d || { aktif: false }; if (TAB === 'lokasi') render(); }, e => { LOK = { aktif: false, galat: e.message }; if (TAB === 'lokasi') render(); }); }
+let LOK_JALAN = false;
+function muatLokasi(paksa) { if (!paksa && (LOK || LOK_JALAN)) return; LOK_JALAN = true; gsr('apiIdeLokasi', [TOKEN], d => { LOK_JALAN = false; LOK = d || { aktif: false }; if (TAB === 'lokasi') render(); }, e => { LOK_JALAN = false; LOK = { aktif: false, galat: e.message }; if (TAB === 'lokasi') render(); }); }
 // ---------- 📍 Bank Photoshoot (Paket 4, App 5.31): Venue & Model di atas Ide lokasi (saklar IDE_LOKASI_AKTIF). Tanpa hapus. ----------
 let BPS = null, BPS_SEG = 'venue', BPS_Q = '', BPS_KOTA = '', BPS_JENIS = '';
-function muatBank(paksa) { if (BPS && !paksa) return; gsr('apiBankPhotoshoot', [TOKEN], d => { BPS = d || { aktif: false }; if (TAB === 'lokasi') render(); }, e => { BPS = { aktif: false, galat: e.message }; if (TAB === 'lokasi') render(); }); }
+// Data terakhir disimpan di HP supaya daftar langsung tampil, lalu diperbarui dari server. Kontak, alamat, dan tarif TIDAK disimpan.
+let BPS_KE = 0, BPS_JALAN = false;
+const kunciBank = () => 'tkbBank:' + ((D && D.nama) || '');
+function bacaBank() { if (LIHAT) return null; try { const d = JSON.parse(localStorage.getItem(kunciBank()) || 'null'); return d && d.tab ? Object.assign(d, { lama: true }) : null; } catch (e) { return null; } }
+function cacheBank(d) { if (LIHAT || !d || !d.tab) return; try { const bersih = x => { const o = Object.assign({}, x); delete o.kontak; delete o.alamat; delete o.tarif; return o; };
+  localStorage.setItem(kunciBank(), JSON.stringify(Object.assign({}, d, { venue: d.venue.map(bersih), model: d.model.map(bersih) }))); } catch (e) {} }
+function bankBelumBaru() { if (BPS && BPS.lama) { react('bingung', 'Sebentar, data sedang diperbarui'); if (!BPS_JALAN) muatBank(true); return true; } return false; }
+function segarkanBank() {   // gambar ulang tanpa membuat kotak cari atau detail yang sedang dibuka jadi kacau
+  const c = document.activeElement, cari = c && c.id === 'caribps' ? c.selectionStart : null, tanda = document.getElementById('bpsdetail');
+  render();
+  if (cari !== null && $('caribps')) { $('caribps').focus(); $('caribps').setSelectionRange(cari, cari); }
+  if (tanda && $('sheet').classList.contains('show')) { const j = tanda.dataset.jenis, i = (j === 'venue' ? BPS.venue || [] : BPS.model || []).findIndex(x => x.id === tanda.dataset.id); if (i < 0) tutup(); else (j === 'venue' ? lihatVenue : lihatModel)(i); }
+}
+function muatBank(paksa) { if (!BPS) BPS = bacaBank(); if (!paksa && (BPS_JALAN || (BPS && !BPS.lama))) return; const ke = ++BPS_KE; BPS_JALAN = true;
+  gsr('apiBankPhotoshoot', [TOKEN], d => { if (ke !== BPS_KE) return; BPS_JALAN = false; BPS = d || { aktif: false }; cacheBank(BPS); if (TAB === 'lokasi') segarkanBank(); },
+    e => { if (ke !== BPS_KE) return; BPS_JALAN = false; if (BPS && BPS.lama) react('bingung', 'Belum bisa diperbarui, yang tampil data terakhir'); else BPS = { aktif: false, galat: e.message }; if (TAB === 'lokasi') segarkanBank(); }); }
 const ST_BANK = { 'Belum': '', 'Pernah dipakai': 'ok', 'Tidak cocok': 'no' };
 function hitungBank(list, k) { const n = {}; list.forEach(x => { const v = (x[k] || '').trim(); if (v) n[v] = (n[v] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b)).map(v => [v, n[v]]); }
 function cocokBank(x) { const q = BPS_Q.trim().toLowerCase(); return (!BPS_KOTA || x.kota === BPS_KOTA) && (!BPS_JENIS || x.jenis === BPS_JENIS) && (!q || q.split(/\s+/).every(k => [x.nama, x.kota, x.jenis, x.catatan, x.harga, x.alamat, x.id].join(' ').toLowerCase().includes(k))); }
@@ -2523,6 +2539,7 @@ function segBank(k) { BPS_SEG = k; BPS_KOTA = ''; BPS_JENIS = ''; render(); }
 const fotoBank = (id, w) => 'https:\/\/drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w;
 const imgBank = (id, w, gaya) => `<img src="${fotoBank(id, w)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" style="width:100%;height:100%;object-fit:cover;display:block;${gaya || ''}">`;
 function pilihFotoBank(jenis, i) {
+  if (bankBelumBaru()) return;
   const x = (jenis === 'venue' ? BPS.venue : BPS.model)[i]; if (!x) return;
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
   inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; loading(true, 'Mengunggah foto…');
@@ -2539,7 +2556,7 @@ function bulatModel(x) {
 }
 function lihatModel(i) {
   const x = BPS.model[i]; if (!x) return; const f = (x.foto || [])[0];
-  buka(`${f ? `<div style="width:190px;height:190px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:var(--chip)">${imgBank(f, 600)}</div>` : ''}${kartuModel(x)}<button class="big alt" onclick="tutup()">Tutup</button>`);
+  buka(`<span id="bpsdetail" data-jenis="model" data-id="${esc(x.id)}"></span>${f ? `<div style="width:190px;height:190px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:var(--chip)">${imgBank(f, 600)}</div>` : ''}${kartuModel(x)}<button class="big alt" onclick="tutup()">Tutup</button>`);
 }
 function kartuVenue(x) {
   const i = BPS.venue.indexOf(x), foto = x.foto || [];
@@ -2568,10 +2585,11 @@ function ubinVenue(x) {
       <small style="display:block;margin-top:2px;color:var(--mut)">${esc([x.jenis, x.kota].filter(Boolean).join(' · ') || '-')}</small>
       <small style="display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h || 'Harga belum diisi')}</small></div></div>`;
 }
-function lihatVenue(i) { const x = BPS.venue[i]; if (x) buka(`${kartuVenue(x)}<button class="big alt" onclick="tutup()">Tutup</button>`); }
+function lihatVenue(i) { const x = BPS.venue[i]; if (x) buka(`<span id="bpsdetail" data-jenis="venue" data-id="${esc(x.id)}"></span>${kartuVenue(x)}<button class="big alt" onclick="tutup()">Tutup</button>`); }
 function vLokasi() {
   let h = kembali + judul('📍 Bank Photoshoot', 'Venue, model &amp; kandidat lokasi per photoshoot', `<button class="round" onclick="BPS=null;LOK=null;render()" aria-label="Muat ulang">${ic('muatUlang', 22)}</button>`);
-  if (!BPS) { muatBank(); if (!LOK) muatLokasi(); return h + `<div class="card empty">Memuat bank photoshoot…</div>`; }
+  if (!BPS) { muatBank(); if (!LOK) muatLokasi(); }
+  if (!BPS) return h + `<div class="card empty">Memuat bank photoshoot…</div>`;
   if (!BPS.aktif) return h + kosong(BPS.galat ? 's40' : 's21', BPS.galat ? 'Belum bisa dimuat: ' + esc(BPS.galat) : 'Bank Photoshoot belum aktif.');
   if (!LOK) muatLokasi();
   if (!BPS.tab) BPS_SEG = 'kandidat';
@@ -2593,6 +2611,7 @@ function vLokasi() {
 }
 let BPS_BATAS = 0;
 function formBank(jenis, i) {
+  if (bankBelumBaru()) return;
   const venue = jenis === 'venue', x = i >= 0 ? (venue ? BPS.venue : BPS.model)[i] : { nama: '', jenis: '', kota: '', status: 'Belum' }, baru = i < 0;
   const f = (id, lbl, v, ph, area) => `<div class="fm"><label>${lbl}</label>${area ? `<textarea id="${id}" style="min-height:70px" placeholder="${ph || ''}">${esc(v || '')}</textarea>` : `<input id="${id}" value="${esc(v || '')}" placeholder="${ph || ''}">`}</div>`;
   let h = `<h2>${baru ? (venue ? 'Tambah venue' : 'Tambah model') : (venue ? 'Ubah venue' : 'Ubah model')}${baru ? '' : ` <small style="color:var(--mut);font-size:13px">${esc(x.id)}</small>`}</h2>` +
@@ -2621,7 +2640,8 @@ function simpanBank(jenis, i, tetap) {
     if (!r || !r.ok) return react('gagal', (r && r.pesan) || 'Gagal'); tutup(); react('selesai', r.pesan); BPS = null; muatBank(true); },
     e => { loading(false); $('bk_ok') && ($('bk_ok').disabled = false); react('gagal', '⚠️ ' + e.message); });
 }
-function formKandidat(i) { const x = BPS.venue[i]; if (!x) return; const ps = BPS.ps || [];
+function formKandidat(i) {
+  if (bankBelumBaru()) return; const x = BPS.venue[i]; if (!x) return; const ps = BPS.ps || [];
   buka(`<h2>💡 Jadikan kandidat</h2><p style="color:var(--mut);margin:0 0 10px"><b>${esc(x.nama)}</b> akan ditambahkan ke daftar Kandidat (Ide lokasi). Data di bank tidak berubah.</p>
     <div class="fm"><label>Untuk photoshoot (boleh kosong)</label><select id="bk_ps"><option value="">Belum ditentukan</option>${ps.map(p => `<option>${esc(p)}</option>`).join('')}</select></div>
     <button class="big" id="bk_kd" onclick="kirimKandidat(${i})">Jadikan kandidat</button>`); }
