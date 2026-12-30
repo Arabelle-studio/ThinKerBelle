@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="51">
+<meta name="tkb-tampilan" content="52">
 <script>window.__UIVERSI = 46;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
@@ -2519,20 +2519,56 @@ const ST_BANK = { 'Belum': '', 'Pernah dipakai': 'ok', 'Tidak cocok': 'no' };
 function hitungBank(list, k) { const n = {}; list.forEach(x => { const v = (x[k] || '').trim(); if (v) n[v] = (n[v] || 0) + 1; }); return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b)).map(v => [v, n[v]]); }
 function cocokBank(x) { const q = BPS_Q.trim().toLowerCase(); return (!BPS_KOTA || x.kota === BPS_KOTA) && (!BPS_JENIS || x.jenis === BPS_JENIS) && (!q || q.split(/\s+/).every(k => [x.nama, x.kota, x.jenis, x.catatan, x.harga, x.alamat, x.id].join(' ').toLowerCase().includes(k))); }
 function segBank(k) { BPS_SEG = k; BPS_KOTA = ''; BPS_JENIS = ''; render(); }
+// Foto Bank Photoshoot: file di Drive, tampil lewat thumbnail
+const fotoBank = (id, w) => 'https:\/\/drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + w;
+const imgBank = (id, w, gaya) => `<img src="${fotoBank(id, w)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" style="width:100%;height:100%;object-fit:cover;display:block;${gaya || ''}">`;
+function pilihFotoBank(jenis, i) {
+  const x = (jenis === 'venue' ? BPS.venue : BPS.model)[i]; if (!x) return;
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; loading(true, 'Mengunggah foto…');
+    const gagal = p => { loading(false); react('gagal', p); };
+    kecilkanFoto(f, 1280, 0.8).then(u => gsr('apiBankFoto', [TOKEN, jenis, x.id, { data: u.split(',')[1], mime: 'image/jpeg' }], r => {
+      if (!r || !r.ok) return gagal((r && r.pesan) || 'Gagal'); loading(false); tutup(); react('selesai', r.pesan); BPS = null; muatBank(true); }, e => gagal('⚠️ ' + e.message)), () => gagal('Foto itu tidak bisa dibaca, coba foto lain')); };
+  inp.click();
+}
+function bulatModel(x) {
+  const i = BPS.model.indexOf(x), f = (x.foto || [])[0];
+  return `<button onclick="lihatModel(${i})" style="background:none;border:0;padding:0;min-width:0;color:inherit;font:inherit;cursor:pointer">
+    <span style="display:block;width:76px;height:76px;margin:0 auto;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf)"><span style="display:block;width:100%;height:100%;border-radius:50%;border:3px solid var(--card);overflow:hidden;background:var(--chip)">${f ? imgBank(f, 200) : `<span style="display:flex;height:100%;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:var(--deep)">${esc((x.nama || '?').trim().charAt(0).toUpperCase())}</span>`}</span></span>
+    <small style="display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.nama)}</small></button>`;
+}
+function lihatModel(i) {
+  const x = BPS.model[i]; if (!x) return; const f = (x.foto || [])[0];
+  buka(`${f ? `<div style="width:190px;height:190px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:var(--chip)">${imgBank(f, 600)}</div>` : ''}${kartuModel(x)}<button class="big alt" onclick="tutup()">Tutup</button>`);
+}
 function kartuVenue(x) {
-  const i = BPS.venue.indexOf(x);
-  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>${esc(x.nama)}</b><span class="chip ${ST_BANK[x.status] || ''}">${esc(x.status)}</span></div>
+  const i = BPS.venue.indexOf(x), foto = x.foto || [];
+  const sampul = foto.length ? `<div style="aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--chip)">${imgBank(foto[0], 800)}</div>${foto.length > 1 ? `<div style="display:flex;gap:6px;margin-top:6px">${foto.slice(1).map(d => `<a href="${fotoBank(d, 1600)}" target="_blank" rel="noopener" style="width:56px;height:56px;border-radius:10px;overflow:hidden;background:var(--chip)">${imgBank(d, 160)}</a>`).join('')}</div>` : ''}`
+    : `<button onclick="pilihFotoBank('venue',${i})" style="display:block;width:100%;height:84px;border-radius:14px;border:2px dashed var(--line);background:var(--chip);color:var(--deep);font:inherit;font-weight:600">📷 Tambah foto</button>`;
+  return `<div class="card">${sampul}<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-top:10px"><b>${esc(x.nama)}</b><span class="chip ${ST_BANK[x.status] || ''}">${esc(x.status)}</span></div>
     <small style="display:block;color:var(--mut)">${esc([x.jenis, x.kota].filter(Boolean).join(' · ') || '-')} · ${esc(x.id)}</small>
-    ${x.harga ? `<small style="display:block;margin-top:6px">${esc(x.harga)}</small>` : ''}${x.catatan ? `<small style="display:block;color:var(--mut);margin-top:4px">${esc(x.catatan)}</small>` : ''}${x.kontak ? `<small style="display:block;margin-top:4px">👤 ${esc(x.kontak)}</small>` : ''}
-    <div class="acts" style="margin-top:8px">${x.ref ? `<a class="sbtn" href="${esc(x.ref)}" target="_blank" rel="noopener">🔗 Lihat referensi</a>` : ''}${x.maps ? `<a class="sbtn" href="${esc(x.maps)}" target="_blank" rel="noopener">📍 Maps</a>` : ''}<button class="sbtn okb" onclick="formKandidat(${i})">💡 Jadikan kandidat</button><button class="sbtn" onclick="formBank('venue',${i})">✏️ Ubah</button></div></div>`;
+    ${x.harga ? `<small style="display:block;margin-top:6px;white-space:pre-line">${linkTeks(x.harga)}</small>` : ''}${x.catatan ? `<small style="display:block;color:var(--mut);margin-top:4px">${esc(x.catatan)}</small>` : ''}${x.kontak ? `<small style="display:block;margin-top:4px">👤 ${esc(x.kontak)}</small>` : ''}
+    <div class="acts" style="margin-top:8px">${x.ref ? `<a class="sbtn" href="${esc(x.ref)}" target="_blank" rel="noopener">🔗 Lihat referensi</a>` : ''}${x.maps ? `<a class="sbtn" href="${esc(x.maps)}" target="_blank" rel="noopener">📍 Maps</a>` : ''}<button class="sbtn okb" onclick="formKandidat(${i})">💡 Jadikan kandidat</button><button class="sbtn" onclick="formBank('venue',${i})">✏️ Ubah</button>${foto.length ? `<button class="sbtn" onclick="pilihFotoBank('venue',${i})">📷 Tambah foto</button>` : ''}</div></div>`;
 }
 function kartuModel(x) {
   const i = BPS.model.indexOf(x);
   return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b>${esc(x.nama)}</b><span class="chip ${ST_BANK[x.status] || ''}">${esc(x.status)}</span></div>
     <small style="display:block;color:var(--mut)">${esc([x.jenis, x.kota].filter(Boolean).join(' · ') || '-')} · ${esc(x.id)}</small>${x.catatan ? `<small style="display:block;color:var(--mut);margin-top:4px">${esc(x.catatan)}</small>` : ''}
     ${BPS.leader ? [['👤', x.kontak], ['📍', x.alamat], ['💰', x.tarif]].filter(y => y[1]).map(y => `<small style="display:block;margin-top:4px">${y[0]} ${esc(y[1])}</small>`).join('') : ''}
-    <div class="acts" style="margin-top:8px">${x.ref ? `<a class="sbtn" href="${esc(x.ref)}" target="_blank" rel="noopener">🔗 Lihat referensi</a>` : ''}${x.ig ? `<a class="sbtn" href="${esc(/^https?:/i.test(x.ig) ? x.ig : 'https:\/\/instagram.com/' + x.ig.replace(/^@/, ''))}" target="_blank" rel="noopener">🔗 Instagram</a>` : ''}${BPS.bolehUbahModel ? `<button class="sbtn" onclick="formBank('model',${i})">✏️ Ubah</button>` : ''}</div></div>`;
+    <div class="acts" style="margin-top:8px">${x.ref ? `<a class="sbtn" href="${esc(x.ref)}" target="_blank" rel="noopener">🔗 Lihat referensi</a>` : ''}${x.ig ? `<a class="sbtn" href="${esc(/^https?:/i.test(x.ig) ? x.ig : 'https:\/\/instagram.com/' + x.ig.replace(/^@/, ''))}" target="_blank" rel="noopener">🔗 Instagram</a>` : ''}${BPS.bolehUbahModel ? `<button class="sbtn" onclick="formBank('model',${i})">✏️ Ubah</button><button class="sbtn" onclick="pilihFotoBank('model',${i})">📷 ${(x.foto || []).length ? 'Ganti foto' : 'Tambah foto'}</button>` : ''}</div></div>`;
 }
+const hargaPendek = x => { const s = String(x.harga || '').split('\n')[0].trim(); return !s ? '' : /\.(pdf|jpe?g|png)$/i.test(s) ? 'Ada pricelist' : s; };
+const linkTeks = s => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">buka file</a>`);
+function ubinVenue(x) {
+  const i = BPS.venue.indexOf(x), f = (x.foto || [])[0], h = hargaPendek(x);
+  return `<div class="card" onclick="lihatVenue(${i})" style="padding:0;overflow:hidden;cursor:pointer">
+    <div style="position:relative;aspect-ratio:16/9;background:var(--chip)">${f ? imgBank(f, 800) : `<span style="display:flex;height:100%;align-items:center;justify-content:center;color:var(--mut);font-size:13px">📷 Belum ada foto</span>`}
+      ${x.status !== 'Belum' ? `<span style="position:absolute;left:10px;top:10px;background:rgba(255,255,255,.93);color:#4A1D33;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:700">${esc(x.status)}</span>` : ''}</div>
+    <div style="padding:12px 14px 14px"><b style="display:block;font-size:16px;line-height:1.3">${esc(x.nama)}</b>
+      <small style="display:block;margin-top:4px;color:var(--mut)">${esc([x.jenis, x.kota].filter(Boolean).join(' · ') || '-')}</small>
+      <small style="display:block;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(h || 'Harga belum diisi')}</small></div></div>`;
+}
+function lihatVenue(i) { const x = BPS.venue[i]; if (x) buka(`${kartuVenue(x)}<button class="big alt" onclick="tutup()">Tutup</button>`); }
 function vLokasi() {
   let h = kembali + judul('📍 Bank Photoshoot', 'Venue, model &amp; kandidat lokasi per photoshoot', `<button class="round" onclick="BPS=null;LOK=null;render()" aria-label="Muat ulang">${ic('muatUlang', 22)}</button>`);
   if (!BPS) { muatBank(); if (!LOK) muatLokasi(); return h + `<div class="card empty">Memuat bank photoshoot…</div>`; }
@@ -2549,7 +2585,7 @@ function vLokasi() {
   if (jenis.length > 1) h += `<div class="chips" data-gulir="bpsjenis" style="margin-bottom:10px"><button class="${BPS_JENIS ? '' : 'on'}" onclick="BPS_JENIS='';render()">Semua jenis</button>${jenis.map(([v, n]) => `<button class="${BPS_JENIS === v ? 'on' : ''}" data-v="${esc(v)}" onclick="BPS_JENIS=this.dataset.v;render()">${esc(v)} ${n}</button>`).join('')}</div>`;
   if (BPS_SEG === 'model' && !BPS.leader) h += `<div class="info" style="margin:0 0 10px">Kontak, alamat, dan tarif model hanya terlihat oleh Leader, GM, dan Owner.</div>`;
   const tampil = list.filter(cocokBank), batas = 60;
-  h += tampil.length ? tampil.slice(0, BPS_BATAS || batas).map(BPS_SEG === 'model' ? kartuModel : kartuVenue).join('') : kosong(list.length ? 's44' : 's21', list.length ? 'Tidak ada yang cocok.' : BPS_SEG === 'model' ? 'Belum ada data model.' : 'Belum ada venue. Ketuk Tambah venue.');
+  h += tampil.length ? (BPS_SEG === 'model' ? `<div class="card" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:14px 6px;text-align:center">${tampil.slice(0, BPS_BATAS || batas).map(bulatModel).join('')}</div>` : tampil.slice(0, BPS_BATAS || batas).map(ubinVenue).join('')) : kosong(list.length ? 's44' : 's21', list.length ? 'Tidak ada yang cocok.' : BPS_SEG === 'model' ? 'Belum ada data model.' : 'Belum ada venue. Ketuk Tambah venue.');
   if (tampil.length > (BPS_BATAS || batas)) h += `<button class="big alt" onclick="BPS_BATAS=(BPS_BATAS||${batas})+${batas};render()">Tampilkan lagi (${tampil.length - (BPS_BATAS || batas)} lagi)</button>`;
   if (BPS_SEG === 'venue') h += `<button class="big" style="margin-top:10px" onclick="formBank('venue',-1)">＋ Tambah venue</button>`;
   else if (BPS.bolehUbahModel) h += `<button class="big" style="margin-top:10px" onclick="formBank('model',-1)">＋ Tambah model</button>`;
