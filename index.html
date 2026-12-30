@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><base target="_top"><meta charset="utf-8">
-<meta name="tkb-tampilan" content="48">
+<meta name="tkb-tampilan" content="51">
 <script>window.__UIVERSI = 46;</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>ThinKerBelle</title>
@@ -705,12 +705,12 @@ function muat(diam, then) {
   if (!diam && !DIBUNGKUS) loading(true, 'Memuat ThinKerBelle…');
   gsr(LIHAT ? 'apiMuatSebagai' : 'apiMuat', LIHAT ? [TOKEN, LIHAT, true] : [TOKEN, VERSI, true, segar], d => { loading(false); if (!d || !d.nama) return gagalMuat('Server tidak mengirim data (apiMuat kosong). Cek tab Eksekusi di Apps Script.');
     const lama = D; D = Object.assign({}, d, lama && lama.nama === d.nama ? { rab: lama.rab, approval: lama.approval, dash: lama.dash } : {});
-    if (!$('sheet').classList.contains('show')) render(); siapTampil(); cacheSimpan(); if (then) then(); bukaAlasanDariLink(); bukaDariLink(); bukaPerintahDariLink(); bukaPrabDariLink(); bukaColekDariLink(); muatTambahan(); setTimeout(notifSiapkan, 2500); if (!muat.pre) { muat.pre = 1; setTimeout(() => { if (!PROD) muatProduk(() => {}); }, 4000); }
+    if (!$('sheet').classList.contains('show') && !ketikDiLayar()) render(); siapTampil(); cacheSimpan(); if (then) then(); bukaAlasanDariLink(); bukaDariLink(); bukaPerintahDariLink(); bukaPrabDariLink(); bukaColekDariLink(); muatTambahan(); setTimeout(notifSiapkan, 2500); if (!muat.pre) { muat.pre = 1; setTimeout(() => { if (!PROD) muatProduk(() => {}); }, 4000); }
     if (d.dariCache && d.umur > 90 && !muat.segar) { muat.segar = true; setTimeout(() => muat(true), 400); } },
     e => { loading(false); if (D) react('gagal', '⚠️ ' + e.message); else gagalMuat(e.message); });
 }
 function muatTambahan() {
-  google.script.run.withSuccessHandler(x => { if (!x || !D) return; Object.assign(D, x); cacheSimpan(); if (!$('sheet').classList.contains('show') && ['more', 'rab', 'appr', 'dash', 'home'].includes(TAB)) render(); })
+  google.script.run.withSuccessHandler(x => { if (!x || !D) return; Object.assign(D, x); cacheSimpan(); if (!$('sheet').classList.contains('show') && !ketikDiLayar() && ['more', 'rab', 'appr', 'dash', 'home'].includes(TAB)) render(); })
     .withFailureHandler(() => {})[LIHAT ? 'apiTambahanSebagai' : 'apiTambahan'].apply(null, LIHAT ? [TOKEN, LIHAT] : [TOKEN]);
 }
 function keluar() { try { if (NOTIF.os) NOTIF.os.logout(); } catch (e) {} try { Object.keys(localStorage).filter(k => /^tkbRev[12]/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {} try { localStorage.removeItem(LS); localStorage.removeItem('arabelleData'); } catch (e) {} kabariInduk({ arabelleLogout: true }); TOKEN = ''; D = null; layarMasuk(); }
@@ -1199,7 +1199,7 @@ function bpPengaju(jenis) {
 }
 function bpLeader() {
   const P = D.siapPostKanal || [], muat = D.dash === undefined, d = D.dash, isi = P.reduce((s, k) => s + k.hari[0].n, 0), t = P.reduce((s, k) => s + k.hari[0].t, 0);
-  const belumJ = D.kal.filter(x => x.h === 0 && !['Terjadwal', 'Tayang'].includes(x.post)).length, belumL = d ? d.belum.length : null, ap = D.approval === undefined ? '…' : D.approval.length;
+  const belumJ = D.kal.filter(x => x.h === 0 && !['Terjadwal', 'Tayang'].includes(x.post)).length, belumL = d ? d.belum.length : null, ap = D.approval === undefined ? '…' : apprAda().length;
   const f = bpFokus(bpKeadaan() || 'Ringkasan hari ini', belumL === 0 && ap === 0 && isi >= t && !belumJ ? 'Semua aman hari ini' : 'Yang perlu dipantau', muat ? 'Memuat data tim…' : '', bpAngka([[P.length ? isi + '/' + t : '–', 'Posting terisi', "KSEG='sos';FILTER='semua';go('cal')"], [ap, 'Menunggu approval', "go('appr')"], [muat ? '…' : d ? belumL : '–', 'Belum lapor', "go('dash')"]]));
   let h = P.length ? `<div class="card"><div class="sh" style="margin:0 0 4px"><h3>Posting per kanal</h3><button onclick="KSEG='sos';FILTER='semua';go('cal')">Kalender</button></div>${P.map(k => `<div class="bpp"><b>${esc(k.label)}</b><div>${k.hari.map(x => `<span class="chip ${x.n >= x.t ? 'ok' : x.n ? 'wr' : 'no'}">${esc(x.h)} ${x.n}/${x.t}</span>`).join('')}</div></div>`).join('')}<small class="bpk">Angka = konten terisi di kalender.${belumJ ? ' Hari ini ' + belumJ + ' belum terjadwal.' : ''}</small></div>` : '';
   const c = []; if (D.wajib && !D.sudah && new Date().getHours() >= 15) c.push(['Laporanmu hari ini belum masuk', "bukaForm('lapor')"]);
@@ -1362,7 +1362,7 @@ function vMore() {
   tbh(1, ['🚀', 'Jadwal launching', (D.launch7 || []).length ? (D.launch7.length + ' acara 7 hari ke depan') : 'Spill, launching & barang ready', "go('launch')"]);
   tbh(1, ['📈', 'Terlaris / Kurang jalan', 'Series dari data SIARA · tanpa angka', "go('terlaris')"]);
   tbh(1, ['👗', 'Produk & sampel', (D.produkList || []).length + ' belum launching', "go('produk')"]); tbh(1, ['🎬', 'Photoshoot', 'Paket shooting & Mode Shooting', "go('pslist')"]); tbh(1, ['📤', 'Preview & approval', D.review ? (D.review.revisiku ? D.review.revisiku + ' revisi untukmu' : D.review.menunggu + ' menunggu review') : 'Hasil edit untuk disetujui', "go('review')"]); tbh(1, ['📄', 'Materi launching', (D.produkMateri || []).length + ' produk', "go('materi')"]); tbh(1, ['📊', 'Report sosmed', 'Mingguan & bulanan', "go('report')"]);
-  if (D.pimpinan) { tbh(2, ['📣', 'Perintah', 'Kirim, edit, hapus & balasan', "go('perintah')"]); tbh(2, ['👀', 'Approval', (D.approval || []).length + ' konten review', "go('appr')"]);
+  if (D.pimpinan) { tbh(2, ['📣', 'Perintah', 'Kirim, edit, hapus & balasan', "go('perintah')"]); 
     tbh(2, ['👥', 'Pengganti tugas', 'Tugas anggota yang izin hari ini & besok', "go('pengganti')"]);
     tbh(2, ['📋', 'Disiplin izin', 'Izin terlambat & tanpa kabar', "go('disiplin')"]);   // 5.29
     tbh(2, ['📈', 'Dashboard tim', D.dash ? 'Laporan ' + D.dash.lapor + '/' + D.dash.wajib : 'Memuat…', "go('dash')"]); }
@@ -1469,18 +1469,54 @@ function vRab() {
   h += `<button class="dash" onclick="bukaForm('rab')"><span class="ci">${ic('cam', 20)}</span><span><b style="display:block">Foto nota langsung dari HP</b><small style="color:var(--mut)">Tersimpan rapi di Google Drive</small></span></button>`;
   return h + '</div></div>';
 }
+// 5.53 · keputusan Review & Approval: layar berubah dulu, pengiriman jalan di belakang (antre satu per satu)
+const TUNDA = {}, CAT = {}, KIRIM = { n: 0, rantai: Promise.resolve() };
+const ketikDiLayar = () => { const e = document.activeElement; return !!(e && e.tagName === 'TEXTAREA' && $('view').contains(e)); };
+const kunciAp = x => 'a|' + x.tab + '|' + x.baris;
+const apprAda = () => ((D && D.approval) || []).filter(x => { const t = TUNDA[kunciAp(x)]; return !t || (t.selesai && Date.now() - t.selesai > 60000); });
+function pilKirim() { let p = $('pilkirim'); if (!p) { p = document.createElement('div'); p.id = 'pilkirim'; p.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;background:#222;color:#fff;border-radius:99px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;display:none'; document.body.appendChild(p); }
+  p.style.display = KIRIM.n ? '' : 'none'; p.textContent = '⏳ Mengirim ' + KIRIM.n + ' keputusan… jangan tutup app'; }
+window.addEventListener('beforeunload', e => { if (KIRIM.n) { e.preventDefault(); e.returnValue = ''; } });
+function gambarUlang() { if (!ketikDiLayar() && !$('sheet').classList.contains('show') && !GL && ['review', 'appr'].includes(TAB)) render(); }
+function kirimLatar(fn, args, sukses, gagal) {
+  KIRIM.n++; pilKirim();
+  KIRIM.rantai = KIRIM.rantai.then(() => new Promise(lanjut => {
+    let beres = false; const akhiri = f => { if (beres) return; beres = true; clearTimeout(batas); KIRIM.n--; pilKirim(); lanjut(); try { f(); } catch (e) { console.error(e); } };
+    const batas = setTimeout(() => akhiri(() => gagal('Server terlalu lama. Cek dulu statusnya sebelum mengulang.')), 90000);
+    google.script.run.withSuccessHandler(r => akhiri(() => sukses(r))).withFailureHandler(e => akhiri(() => { if (/Sesi tidak berlaku/.test(e.message)) return keluar(); gagal(e.message); }))[fn].apply(null, args);
+  }));
+}
+function putusLatar(kunci, st, fn, args, nama, o) {
+  if (TUNDA[kunci] && !TUNDA[kunci].selesai) return;
+  TUNDA[kunci] = { st: st };
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const batal = pesan => { delete TUNDA[kunci]; gambarUlang(); if (o.segar) o.segar(); alert('⚠️ Belum tersimpan: ' + nama + '\n' + pesan); };
+  react(o.wajah || 'selesai', o.teks); gambarUlang();
+  kirimLatar(fn, args, r => {
+    if (r && r.perluYakin && o.yakin) { delete TUNDA[kunci]; gambarUlang(); return o.yakin(r.pesan); }
+    if (r && r.ok === false) return batal(r.pesan || 'Gagal');
+    TUNDA[kunci].selesai = Date.now(); if (o.beres) o.beres();
+    const p = typeof r === 'string' ? r : r && r.pesan; if (p) react(o.wajah || 'selesai', p.split('\n')[0]);
+    if (!KIRIM.n) { if (o.segar) o.segar(); muat(true); }
+  }, batal);
+}
 function vAppr() {
-  const a = D.approval || []; let h = kembali + judul('Approval', 'Konten berstatus Review'); setTimeout(muatPratinjau, 0);
+  const semua = D.approval || [], a = apprAda(); let h = kembali + judul('Approval', 'Konten berstatus Review'); setTimeout(muatPratinjau, 0);
   if (!a.length) return h + kosong('s31', 'Tidak ada konten yang menunggu approval 🎉');
-  return h + a.map((x, i) => `<div class="card"><div class="acts" style="margin:0 0 8px"><span class="chip">${ikonPlat(x.plat)} ${esc(x.plat)}</span><span class="chip">📅 ${esc(x.tgl)} ${esc(x.jam)}</span><span class="chip">👤 ${esc(x.pic)}</span></div>
+  return h + a.map(x => { const i = semua.indexOf(x); return `<div class="card"><div class="acts" style="margin:0 0 8px"><span class="chip">${ikonPlat(x.plat)} ${esc(x.plat)}</span><span class="chip">📅 ${esc(x.tgl)} ${esc(x.jam)}</span><span class="chip">👤 ${esc(x.pic)}</span></div>
     <h3>${esc(x.topik)}</h3>${x.file ? `<img class="prv" id="prv${i}" alt="Pratinjau konten" src="${PRV[x.file] || BLANK}">` : ''}<pre style="background:var(--bg);border-radius:14px;padding:10px">${x.teks ? esc(x.teks) : '(caption kosong)'}</pre>${x.file ? `<a href="${esc(x.file)}" target="_blank" style="font-size:13px;font-weight:600">🖼️ Buka file konten</a>` : ''}
-    <div class="fm"><textarea id="cat${i}" placeholder="Catatan (wajib kalau minta revisi)" style="min-height:58px;margin-top:10px"></textarea></div>
-    <div class="acts"><button class="sbtn okb" onclick="appr(${i},'approve')">✅ Approve</button><button class="sbtn pri" onclick="appr(${i},'revisi')">✏️ Revisi</button></div></div>`).join('');
+    <div class="fm"><textarea id="cat${i}" data-k="${esc(kunciAp(x))}" oninput="CAT[this.dataset.k]=this.value" placeholder="Catatan (wajib kalau minta revisi)" style="min-height:58px;margin-top:10px">${esc(CAT[kunciAp(x)] || '')}</textarea></div>
+    <div class="acts"><button class="sbtn okb" onclick="appr(this,'approve')">✅ Approve</button><button class="sbtn pri" onclick="appr(this,'revisi')">✏️ Revisi</button></div></div>`; }).join('');
 }
 const PRV = {};
 function muatPratinjau() { (D.approval || []).forEach((x, i) => { if (!x.file || PRV[x.file] !== undefined) return; PRV[x.file] = '';
   google.script.run.withSuccessHandler(u => { PRV[x.file] = u || ''; const im = $('prv' + i); if (im) { if (u) im.src = u; else im.style.display = 'none'; } }).withFailureHandler(() => {}).apiPratinjau(TOKEN, x.file); }); }
-function appr(i, k) { const a = D.approval[i], c = $('cat' + i).value.trim(); if (k === 'revisi' && !c) return react('bingung', 'Tulis catatan revisinya dulu ya'); run('apiApprove', [a.tab, a.baris, k, c], k === 'approve' ? 'caption' : 'gagal'); }
+function appr(el, k) { const t = el.closest('.card').querySelector('textarea'), a = (D.approval || []).find(x => kunciAp(x) === t.dataset.k), c = t.value.trim(); if (!a) return render(); if (k === 'revisi' && !c) return react('bingung', 'Tulis catatan revisinya dulu ya');
+  if (LIHAT) return run('apiApprove', [a.tab, a.baris, k, c], 'gagal');
+  const kunci = kunciAp(a);
+  putusLatar(kunci, k, 'apiApprove', [TOKEN, a.tab, a.baris, k, c], a.topik || 'konten', { wajah: k === 'approve' ? 'caption' : 'gagal', teks: k === 'approve' ? 'Disetujui, sedang dikirim…' : 'Revisi sedang dikirim…',
+    beres: () => { delete CAT[kunci]; D.approval = (D.approval || []).filter(x => kunciAp(x) !== kunci); cacheSimpan(); } });
+}
 // =========================== MEJA SOSMED (App 5.19 · tampilan 26) ===========================
 // Hanya tampil kalau D.meja (saklar MEJA_SOSMED di PENGATURAN = nama di TIM). Hanya membaca: apiMejaDash & apiMejaKonten.
 // Angka nyata saja: Story tidak dihitung; "× median" = views ÷ median views posting non-story di periode yang dipilih.
@@ -3007,7 +3043,7 @@ function lihatSebagai(n) {
 function kembaliAkunku() { tutup(); LIHAT = ''; if (SAYA) D = SAYA; SAYA = null; TAB = 'home'; render(); scrollTo(0, 0); muat(true); }
 // =========================== REVIEW FOTO (hasil edit) ===========================
 let RV = null, RVF = '', RVL = {}, RVA = [], PV = null, RVC = {}, RVAR = null, RVS = null, SRB = null;   // RVS = seri yang dibuka (V2), SRB = hasil Baca isi folder
-const rvList = () => (RVF === 'Arsip' ? (RVAR && RVAR.list) : (RV && RV.list)) || [];   // A1: tab Arsip memakai daftar terpisah
+const rvList = () => ((RVF === 'Arsip' ? (RVAR && RVAR.list) : (RV && RV.list)) || []).map(x => { const t = TUNDA['r|' + x.id]; return t ? Object.assign({}, x, { status: t.st }) : x; });   // A1: tab Arsip memakai daftar terpisah
 try { RVC = JSON.parse(localStorage.getItem('tkbRvc1') || '{}') || {}; } catch (e) {}   // draf catatan review per foto (tidak hilang saat pindah foto / app ke latar)
 const ST_RV = { Menunggu: ['⏳', 'wr'], Revisi: ['✏️', 'no'], Disetujui: ['✅', 'ok'] };
 // 1.6 (P4): cache per akun (tkbRev2_<nama>) · tampil dulu dari HP, lalu diperbarui. Jawaban lama dibuang: nomor urut, waktuServer, dan RVKOTOR (aksi tulis sesudah permintaan dikirim).
@@ -3018,6 +3054,7 @@ function bacaRv_() { const c = bacaLokal(kunciRv()); return c && c.d && Date.now
 function muatReview(lalu) { const n = ++muatReview.n, kirim = Date.now(); muatReview.jalan = true; gsr('apiReviewFoto', [TOKEN], d => { if (n !== muatReview.n) return; muatReview.jalan = false;
     if (kirim < RVKOTOR) return muatReview(lalu);
     if (RV && !RV._dariCache && d && RV.waktuServer && d.waktuServer && d.waktuServer < RV.waktuServer) return;
+    Object.keys(TUNDA).forEach(k => { if (k[0] !== 'a' && TUNDA[k].selesai && TUNDA[k].selesai <= kirim) delete TUNDA[k]; });
     RV = d || { list: [] }; RV._dariCache = 0; RVWAKTU = Date.now(); simpanRv_(); if (lalu) lalu(); else if (TAB === 'review' && !$('sheet').classList.contains('show') && !GL) render(); }, e => { muatReview.jalan = false; RV = RV || { list: [], ps: [], jenis: [] }; react('gagal', '⚠️ ' + e.message); }); }
 muatReview.n = 0;
 const JL_RV = { gambar: ['image', 'Gambar'], folder: ['folder', 'Folder'], dokumen: ['doc', 'Dokumen'], video: ['video', 'Video'], lainnya: ['link', 'Link'] };
@@ -3149,7 +3186,7 @@ function muatFolderRv(fid, segar) {
     e => { F.muat = false; F.err = '⚠️ Gagal membaca: ' + ((e && e.message) || 'koneksi terputus'); ulang(); });
 }
 // status kelompok = baris kelompoknya kalau sudah ada (dibuat saat ada keputusan), kalau tidak = status induk
-function stKelompokRv(g, k, n) { const L = rvList(), induk = L.find(x => x.id === g.induk) || {}, a = n > 1 ? L.find(x => x.seri === g.induk && x.id !== g.induk && (x.folderId || x.fotoId) === k.id) : null, x = a || induk; return { x: x, st: x.status || 'Menunggu' }; }
+function stKelompokRv(g, k, n) { const L = rvList(), induk = L.find(x => x.id === g.induk) || {}, a = n > 1 ? L.find(x => x.seri === g.induk && x.id !== g.induk && (x.folderId || x.fotoId) === k.id) : null, x = a || induk, t = TUNDA['k|' + g.induk + '|' + k.id]; return { x: x, st: (t && t.st) || x.status || 'Menunggu' }; }
 function vFolderRv(g) {
   const fid = g.folderId; let F = FRV[fid]; if (!F || (!F.d && !F.muat && !F.err)) { muatFolderRv(fid); F = FRV[fid]; }
   const d = F.d, grup = d ? d.grup || [] : [], n = grup.length, i0 = rvList().findIndex(x => x.id === g.induk), qf = `'${esc(fid)}'`;
@@ -3213,6 +3250,14 @@ function keputusanRv(gid, j, kep, yakin, ditanya) {
   const c = kep === 'revisi' && $('rvc') ? $('rvc').value.trim() : '';
   if (kep === 'revisi' && !yakin && !ditanya) { const tc = tandaTanpaCatatanRv(gid, j); if (tc.length && !confirm(tc.length + ' tanda belum punya catatan:\n' + tc.slice(0, 8).join('\n') + (tc.length > 8 ? '\n…' : '') + '\n\nPengirim hanya melihat titiknya tanpa penjelasan. Tetap kirim Minta revisi?')) return; }
   const KEP_JALAN = keputusanRv.jalan || (keputusanRv.jalan = {}), kj = gid + '|' + k.id + '|' + kep; if (KEP_JALAN[kj] && Date.now() - KEP_JALAN[kj] < 20000) return; KEP_JALAN[kj] = Date.now();   // 5.16: klik ganda tidak mengirim dua kali
+  const stBaru = { setuju: 'Disetujui', revisi: 'Revisi', batal: 'Menunggu' }[kep];
+  const melengkapi = kep === 'setuju' && d.grup.every(y => y.id === k.id || stKelompokRv(g, y, d.grup.length).st === 'Disetujui');   // folder terakhir: tunggu server (folder dipindah)
+  if (!LIHAT && stBaru && !yakin && !melengkapi) {
+    delete KEP_JALAN[kj]; const kk2 = g.induk + '|' + k.id; if (GLT[kk2] && kep !== 'setuju') GLT[kk2].kunciRevisi = kep === 'revisi';
+    if (GL) tutupGl(); tutup();
+    return putusLatar('k|' + kk2, stBaru, 'apiReviewPutusKelompok', [TOKEN, g.induk, k.id, kep, c, { yakin: false }], g.nama + ' · ' + (k.nama || 'folder'), { teks: 'Status jadi ' + stBaru + ', sedang dikirim…',
+      beres: () => { drafRv(gid + '|' + k.id, ''); RVKOTOR = Date.now(); }, segar: () => { RVKOTOR = Date.now(); muatReview(); }, yakin: p => yakinRv(gid, j, p) });
+  }
   loading(true, 'Menyimpan…');
   gsr('apiReviewPutusKelompok', [TOKEN, g.induk, k.id, kep, c, { yakin: !!yakin }], r => { loading(false); delete KEP_JALAN[kj];
     if (r && r.perluYakin) return yakinRv(gid, j, r.pesan);
@@ -3542,6 +3587,9 @@ function bukaReview(i) {
   const im = $('rvdi'); if (im) muatGbr(im, x.fotoId, 800, ok => { if (!ok) x._gagal = true; if (!ok && $('rvdb')) $('rvdb').outerHTML = `<div class="rvdet" style="cursor:default">${ikonRv(x, true)}</div>`; });
 }
 function putusRv(i, kep) { const x = rvList()[i], c = $('rvc') ? $('rvc').value.trim() : ''; if (kep === 'revisi' && !c) return react('bingung', 'Tulis catatan revisinya dulu ya');
+  const stBaru = { setuju: 'Disetujui', revisi: 'Revisi' }[kep];
+  if (!LIHAT && stBaru) { tutup(); return putusLatar('r|' + x.id, stBaru, 'apiReviewPutus', [TOKEN, x.id, kep, c], (x.produk || 'Foto') + (x.warna ? ' · ' + x.warna : ''), { teks: 'Status jadi ' + stBaru + ', sedang dikirim…',
+    beres: () => { drafRv(x.id, ''); RVKOTOR = Date.now(); }, segar: () => { RVKOTOR = Date.now(); muatReview(); } }); }
   tutup(); loading(true, 'Menyimpan…'); gsr('apiReviewPutus', [TOKEN, x.id, kep, c], r => { loading(false); if (!r || !r.ok) return react('gagal', (r && r.pesan) || 'Gagal'); drafRv(x.id, ''); react('selesai', r.pesan); muatReview(); muat(true); }); }
 // ---------- penampil foto layar penuh (V1): cubit / ketuk dua kali / roda / klik dua kali / seret, panah & Esc ----------
 function bukaPenampil(i) {
@@ -3702,7 +3750,13 @@ async function notifLangganan(OS) {
   if (ada()) { notifSet('on', 'Notifikasi aktif di HP ini ✓'); return true; }
   let sw = '';
   try { sw = (await notifBatas(navigator.serviceWorker.getRegistrations(), 5000, 'baca pekerja')).map(r => { const w = r.active || r.waiting || r.installing; return new URL(r.scope).pathname + ' ' + (w ? w.state + ' ' + w.scriptURL.split('/').pop().split('?')[0] : 'kosong'); }).join(', '); } catch (e) { sw = 'tidak terbaca: ' + ((e && e.message) || e); }
-  const rinci = 'token ' + (S.token ? 'ada' : 'kosong') + ' · optedIn ' + !!S.optedIn + ' · pekerja: ' + (sw || 'tidak ada') + (galat.length ? ' · ' + galat.join(' · ') : '');
+  const cek = [], basis = location.pathname.replace(/[^/]*$/, ''), pendek = e => String((e && e.name && e.name !== 'Error' ? e.name + ' ' : '') + ((e && e.message) || e)).slice(0, 140);
+  notifSet('muat', 'Memeriksa penyebabnya…');
+  cek.push('alamat ' + location.host + location.pathname);
+  try { const r = await notifBatas(fetch(basis + 'OneSignalSDKWorker.js', { cache: 'no-store' }), 8000, 'ambil file'); cek.push('file pekerja ' + r.status + ' ' + (r.headers.get('content-type') || 'tanpa tipe') + (r.redirected ? ' dialihkan' : '')); } catch (e) { cek.push('file pekerja: ' + pendek(e)); }
+  try { await notifBatas(fetch('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js', { mode: 'no-cors', cache: 'no-store' }), 8000, 'ambil CDN'); cek.push('CDN terjangkau'); } catch (e) { cek.push('CDN: ' + pendek(e)); }
+  try { await notifBatas(navigator.serviceWorker.register(basis + 'OneSignalSDKWorker.js', { scope: basis }), 8000, 'pasang polos'); cek.push('pasang polos berhasil'); } catch (e) { cek.push('pasang polos: ' + pendek(e)); }
+  const rinci = 'token ' + (S.token ? 'ada' : 'kosong') + ' · optedIn ' + !!S.optedIn + ' · pekerja: ' + (sw || 'tidak ada') + (galat.length ? ' · ' + galat.join(' · ') : '') + ' · ' + cek.join(' · ');
   notifSet('gagal', 'Belum berlangganan. Rincian: ' + rinci);
   laporError('Notif: belum berlangganan · ' + rinci, 'notifikasi');
   return false;
